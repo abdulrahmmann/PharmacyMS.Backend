@@ -15,7 +15,6 @@ namespace PharmacyMS.Domain.Branches
         public string? Description { get; set; }
         public string LicenseNumber { get; set; } = null!;
         public BranchStatus Status { get; set; } = BranchStatus.Active;
-        public bool IsMainBranch { get; set; }
 
         public Address Address { get; set; } = null!;
         public ContactInfo ContactInfo { get; set; } = null!;
