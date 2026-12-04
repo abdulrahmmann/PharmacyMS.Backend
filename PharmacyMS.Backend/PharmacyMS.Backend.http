@@ -1,0 +1,11 @@
+@PharmacyMS.Backend_HostAddress = http://localhost:5211
+
+GET {{PharmacyMS.Backend_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{PharmacyMS.Backend_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
