@@ -1,5 +1,5 @@
-﻿using PharmacyMS.Domain.Branches.Enums;
-using PharmacyMS.Domain.Branches.Entities;
+﻿using PharmacyMS.Domain.Branches.Entities;
+using PharmacyMS.Domain.Branches.Enums;
 using PharmacyMS.Domain.Common.Bases;
 using PharmacyMS.Domain.Common.ValueObjects;
 using PharmacyMS.Domain.Inventories;
@@ -19,7 +19,6 @@ namespace PharmacyMS.Domain.Branches
         public Address Address { get; set; } = null!;
         public ContactInfo ContactInfo { get; set; } = null!;
 
-        // The User (Identity) class lives in Infrastructure, so only the id is kept here.
         public int? ManagerUserId { get; set; }
 
         public ICollection<BranchWorkingHour> WorkingHours { get; set; } = [];
