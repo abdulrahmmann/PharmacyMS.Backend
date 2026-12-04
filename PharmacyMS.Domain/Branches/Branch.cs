@@ -4,6 +4,7 @@ using PharmacyMS.Domain.Common.Bases;
 using PharmacyMS.Domain.Common.ValueObjects;
 using PharmacyMS.Domain.Inventories;
 using PharmacyMS.Domain.Inventories.Entities;
+using PharmacyMS.Domain.Sales;
 
 namespace PharmacyMS.Domain.Branches
 {
@@ -24,6 +25,7 @@ namespace PharmacyMS.Domain.Branches
         public ICollection<BranchWorkingHour> WorkingHours { get; set; } = [];
         public ICollection<Inventory> Inventories { get; set; } = [];
         public ICollection<StockMovement> StockMovements { get; set; } = [];
+        public ICollection<Sale> Sales { get; set; } = [];
 
         public DateTimeOffset? CreatedOn { get; set; }
         public string? CreatedBy { get; set; }

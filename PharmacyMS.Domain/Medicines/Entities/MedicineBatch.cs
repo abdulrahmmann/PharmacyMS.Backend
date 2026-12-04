@@ -2,6 +2,7 @@
 using PharmacyMS.Domain.Inventories;
 using PharmacyMS.Domain.Inventories.Entities;
 using PharmacyMS.Domain.Medicines.Enums;
+using PharmacyMS.Domain.Sales.Entities;
 using PharmacyMS.Domain.Suppliers;
 
 namespace PharmacyMS.Domain.Medicines.Entities
@@ -21,6 +22,7 @@ namespace PharmacyMS.Domain.Medicines.Entities
 
         public ICollection<Inventory> Inventories { get; set; } = [];
         public ICollection<StockMovement> StockMovements { get; set; } = [];
+        public ICollection<SaleItem> SaleItems { get; set; } = [];
 
         public DateTimeOffset? CreatedOn { get; set; }
         public string? CreatedBy { get; set; }
