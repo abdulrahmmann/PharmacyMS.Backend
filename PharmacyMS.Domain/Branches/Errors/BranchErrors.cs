@@ -1,6 +1,6 @@
 ﻿using PharmacyMS.Domain.Common.Results;
 
-namespace PharmacyMS.Domain.Branche.Errors
+namespace PharmacyMS.Domain.Branches.Errors
 {
     public static class BranchErrors
     {

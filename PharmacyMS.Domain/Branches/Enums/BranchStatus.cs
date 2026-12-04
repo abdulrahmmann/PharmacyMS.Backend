@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel;
 
-namespace PharmacyMS.Domain.Branche.Enums
+namespace PharmacyMS.Domain.Branches.Enums
 {
     public enum BranchStatus
     {

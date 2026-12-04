@@ -1,5 +1,8 @@
 ﻿using PharmacyMS.Domain.Common.Bases;
+using PharmacyMS.Domain.Inventories;
+using PharmacyMS.Domain.Inventories.Entities;
 using PharmacyMS.Domain.Medicines.Enums;
+using PharmacyMS.Domain.Suppliers;
 
 namespace PharmacyMS.Domain.Medicines.Entities
 {
@@ -12,6 +15,12 @@ namespace PharmacyMS.Domain.Medicines.Entities
 
         public int MedicineId { get; set; }
         public Medicine Medicine { get; set; } = null!;
+
+        public int? SupplierId { get; set; }
+        public Supplier? Supplier { get; set; }
+
+        public ICollection<Inventory> Inventories { get; set; } = [];
+        public ICollection<StockMovement> StockMovements { get; set; } = [];
 
         public DateTimeOffset? CreatedOn { get; set; }
         public string? CreatedBy { get; set; }
