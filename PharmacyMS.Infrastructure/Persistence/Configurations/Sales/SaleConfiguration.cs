@@ -19,6 +19,18 @@ namespace PharmacyMS.Infrastructure.Persistence.Configurations.Sales
                 .HasConstraintName("FK_Sales_Branches_BranchId")
                 .OnDelete(DeleteBehavior.Restrict);
 
+            builder.HasOne(s => s.SoldByUser)
+                .WithMany()
+                .HasForeignKey(s => s.SoldByUserId)
+                .HasConstraintName("FK_Sales_AspNetUsers_SoldByUserId")
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasOne(s => s.VoidedByUser)
+                .WithMany()
+                .HasForeignKey(s => s.VoidedByUserId)
+                .HasConstraintName("FK_Sales_AspNetUsers_VoidedByUserId")
+                .OnDelete(DeleteBehavior.Restrict);
+
             builder.HasIndex(s => s.Number).IsUnique();
             builder.HasIndex(s => new { s.BranchId, s.SoldAt });
         }

@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using PharmacyMS.Domain.Branches;
 using PharmacyMS.Domain.Branches.Entities;
@@ -8,10 +10,13 @@ using PharmacyMS.Domain.Medicines.Entities;
 using PharmacyMS.Domain.Sales;
 using PharmacyMS.Domain.Sales.Entities;
 using PharmacyMS.Domain.Suppliers;
+using PharmacyMS.Domain.Users;
+using PharmacyMS.Domain.Users.Entities;
 
 namespace PharmacyMS.Infrastructure.Persistence
 {
-    public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : DbContext(options)
+    public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+        : IdentityDbContext<User, IdentityRole<int>, int>(options)
     {
         #region Branche
         public DbSet<Branch> Branches => Set<Branch>();
@@ -48,11 +53,12 @@ namespace PharmacyMS.Infrastructure.Persistence
         #endregion
 
         #region Users
-
+        public DbSet<UserType> UserTypes => Set<UserType>();
         #endregion
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            base.OnModelCreating(modelBuilder);
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
         }
     }

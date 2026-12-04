@@ -5,6 +5,7 @@ using PharmacyMS.Domain.Common.ValueObjects;
 using PharmacyMS.Domain.Inventories;
 using PharmacyMS.Domain.Inventories.Entities;
 using PharmacyMS.Domain.Sales;
+using PharmacyMS.Domain.Users;
 
 namespace PharmacyMS.Domain.Branches
 {
@@ -20,6 +21,9 @@ namespace PharmacyMS.Domain.Branches
         public ContactInfo ContactInfo { get; set; } = null!;
 
         public int? ManagerUserId { get; set; }
+        public User? ManagerUser { get; set; }
+
+        public ICollection<User> Users { get; set; } = [];
 
         public ICollection<BranchWorkingHour> WorkingHours { get; set; } = [];
         public ICollection<Inventory> Inventories { get; set; } = [];

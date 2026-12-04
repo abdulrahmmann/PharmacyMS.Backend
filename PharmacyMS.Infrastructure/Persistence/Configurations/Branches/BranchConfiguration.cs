@@ -17,6 +17,12 @@ namespace PharmacyMS.Infrastructure.Persistence.Configurations.Branches
             builder.ComplexProperty(b => b.Address, ValueObjectConfiguration.ConfigureAddress);
             builder.ComplexProperty(b => b.ContactInfo, ValueObjectConfiguration.ConfigureContactInfo);
 
+            builder.HasOne(b => b.ManagerUser)
+                .WithMany()
+                .HasForeignKey(b => b.ManagerUserId)
+                .HasConstraintName("FK_Branches_AspNetUsers_ManagerUserId")
+                .OnDelete(DeleteBehavior.Restrict);
+
             builder.HasIndex(b => b.Name).IsUnique();
             builder.HasIndex(b => b.Code).IsUnique();
             builder.HasIndex(b => b.LicenseNumber).IsUnique();
