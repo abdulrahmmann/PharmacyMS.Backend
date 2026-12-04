@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using PharmacyMS.Domain.Branches;
 using PharmacyMS.Domain.Branches.Entities;
+using PharmacyMS.Domain.Common.ValueObjects;
 using PharmacyMS.Domain.Inventories;
 using PharmacyMS.Domain.Inventories.Entities;
 using PharmacyMS.Domain.Medicines;
@@ -55,6 +56,12 @@ namespace PharmacyMS.Infrastructure.Persistence
         #region Users
         public DbSet<UserType> UserTypes => Set<UserType>();
         #endregion
+
+        protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+        {
+            configurationBuilder.ComplexProperties<Address>();
+            configurationBuilder.ComplexProperties<ContactInfo>();
+        }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

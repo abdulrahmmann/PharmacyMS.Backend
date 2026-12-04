@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using PharmacyMS.Domain.Branches;
 using PharmacyMS.Domain.Common.Bases;
+using PharmacyMS.Domain.Common.ValueObjects;
 using PharmacyMS.Domain.Users.Entities;
 using PharmacyMS.Domain.Users.Enums;
 
@@ -11,7 +12,11 @@ namespace PharmacyMS.Domain.Users
         public string FullName { get; set; } = null!;
         public GenderEnum Gender { get; set; }
         public DateOnly? DateOfBirth { get; set; }
-        public DateTimeOffset? LastLoginAt { get; set; }
+        public DateOnly? HireDate { get; set; }
+        public DateOnly? TerminationDate { get; set; }
+        public string? ProfileImageUrl { get; set; }
+        public string NationalId { get; set; } = null!;
+        public Address Address { get; set; } = null!;
 
         public int UserTypeId { get; set; }
         public UserType UserType { get; set; } = null!;

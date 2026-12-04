@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PharmacyMS.Domain.Users;
+using PharmacyMS.Infrastructure.Persistence.Configurations.Common;
 
 namespace PharmacyMS.Infrastructure.Persistence.Configurations.Users
 {
@@ -9,6 +10,12 @@ namespace PharmacyMS.Infrastructure.Persistence.Configurations.Users
         public void Configure(EntityTypeBuilder<User> builder)
         {
             builder.Property(u => u.FullName).HasMaxLength(200).IsRequired();
+            builder.Property(u => u.NationalId).HasMaxLength(20).IsRequired();
+            builder.Property(u => u.ProfileImageUrl).HasMaxLength(500);
+
+            builder.ComplexProperty(u => u.Address, ValueObjectConfiguration.ConfigureAddress);
+
+            builder.HasIndex(u => u.NationalId).IsUnique();
 
             builder.HasOne(u => u.UserType)
                 .WithMany(t => t.Users)
