@@ -1,0 +1,25 @@
+﻿using PharmacyMS.Domain.Common.Bases;
+using PharmacyMS.Domain.Medicines.Enums;
+
+namespace PharmacyMS.Domain.Medicines.Entities
+{
+    public class MedicineBatch : BaseEntity, ICreationEntity, IModificationEntity
+    {
+        public string BatchNumber { get; set; } = null!;
+        public DateOnly ManufactureDate { get; set; }
+        public DateOnly ExpiryDate { get; set; }
+        public decimal CostPerBaseUnit { get; set; }
+
+        public int MedicineId { get; set; }
+        public Medicine Medicine { get; set; } = null!;
+
+        public DateTimeOffset? CreatedOn { get; set; }
+        public string? CreatedBy { get; set; }
+        public DateTimeOffset? ModifiedOn { get; set; }
+        public string? ModifiedBy { get; set; }
+
+        public ExpiryStatusEnum GetExpiryStatus(DateOnly today, int warningDays = 90) =>
+            ExpiryDate <= today ? ExpiryStatusEnum.Expired :
+            ExpiryDate <= today.AddDays(warningDays) ? ExpiryStatusEnum.ExpiringSoon : ExpiryStatusEnum.Valid;
+    }
+}
