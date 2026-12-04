@@ -10,7 +10,6 @@ namespace PharmacyMS.Domain.Medicines
         public string ScientificName { get; set; } = null!;
         public string? Description { get; set; }
         public string Sku { get; set; } = null!;
-        public decimal Price { get; set; }
         public bool RequiresPrescription { get; set; }
         public string? ImageUrl { get; set; }
 
@@ -23,8 +22,8 @@ namespace PharmacyMS.Domain.Medicines
         public int? MedicineBrandId { get; set; }
         public MedicineBrand? MedicineBrand { get; set; }
 
-        public int MedicineUnitId { get; set; }
-        public MedicineUnit MedicineUnit { get; set; } = null!;
+        public int BaseUnitId { get; set; }
+        public MedicineUnit BaseUnit { get; set; } = null!;
 
         public int DosageFormId { get; set; }
         public DosageForm DosageForm { get; set; } = null!;
@@ -34,6 +33,7 @@ namespace PharmacyMS.Domain.Medicines
 
         public ICollection<MedicineBatch> MedicineBatches { get; set; } = [];
         public ICollection<MedicineIngredient> MedicineIngredients { get; set; } = [];
+        public ICollection<MedicinePackaging> MedicinePackagings { get; set; } = [];
 
         public static ExpiryStatusEnum GetExpiryStatus(DateOnly expiryDate, DateOnly today, int warningDays = 90)
             => expiryDate <= today ? ExpiryStatusEnum.Expired :

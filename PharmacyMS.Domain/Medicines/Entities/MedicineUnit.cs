@@ -7,6 +7,7 @@ namespace PharmacyMS.Domain.Medicines.Entities
         public string Name { get; set; } = null!;
         public string? Description { get; set; }
         public ICollection<Medicine> Medicines { get; set; } = [];
+        public ICollection<MedicinePackaging> MedicinePackagings { get; set; } = [];
 
         public DateTimeOffset? CreatedOn { get; set; }
         public string? CreatedBy { get; set; }
