@@ -1,3 +1,4 @@
+using PharmacyMS.Application;
 using PharmacyMS.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -8,7 +9,9 @@ builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
-builder.Services.AddInfrastructureDependencies(builder.Configuration);
+builder.Services
+    .AddInfrastructureDependencies(builder.Configuration)
+    .AddApplicationDependencies(builder.Configuration);
 
 var app = builder.Build();
 
