@@ -130,6 +130,8 @@ namespace PharmacyMS.Infrastructure
         {
             services.AddScoped(typeof(ICoreRepository<>), typeof(CoreRepository<>));
 
+            services.AddScoped<IUnitOfWork, UnitOfWork>();
+
             return services;
         }
     }
