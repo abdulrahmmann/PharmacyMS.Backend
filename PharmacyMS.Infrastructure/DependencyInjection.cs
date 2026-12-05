@@ -12,7 +12,8 @@ namespace PharmacyMS.Infrastructure
         public static IServiceCollection AddInfrastructureDependencies(this IServiceCollection services, IConfiguration configuration)
         {
             // Add the db context and configure SQL Server.
-            var connectionStrings = configuration.GetConnectionString("DefaultConnection");
+            var connectionStrings = configuration.GetConnectionString("DefaultConnection")
+                    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' was not found.");
 
             services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(connectionStrings));
 
