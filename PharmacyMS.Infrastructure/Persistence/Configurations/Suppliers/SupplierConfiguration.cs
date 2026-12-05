@@ -9,6 +9,7 @@ namespace PharmacyMS.Infrastructure.Persistence.Configurations.Suppliers
     {
         public void Configure(EntityTypeBuilder<Supplier> builder)
         {
+            builder.HasQueryFilter(s => s.SoftDeletedOn == null);
             builder.Property(s => s.Name).HasMaxLength(200).IsRequired();
             builder.Property(s => s.Description).HasMaxLength(500);
             builder.Property(s => s.ContactPerson).HasMaxLength(200);
@@ -17,7 +18,7 @@ namespace PharmacyMS.Infrastructure.Persistence.Configurations.Suppliers
             builder.ComplexProperty(s => s.Address, ValueObjectConfiguration.ConfigureAddress);
             builder.ComplexProperty(s => s.ContactInfo, ValueObjectConfiguration.ConfigureContactInfo);
 
-            builder.HasIndex(s => s.Name).IsUnique();
+            builder.HasIndex(s => s.Name).IsUnique().HasFilter("[SoftDeletedOn] IS NULL");
             builder.HasIndex(s => s.TaxNumber).IsUnique();
         }
     }

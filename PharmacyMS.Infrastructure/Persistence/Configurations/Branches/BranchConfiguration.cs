@@ -9,6 +9,7 @@ namespace PharmacyMS.Infrastructure.Persistence.Configurations.Branches
     {
         public void Configure(EntityTypeBuilder<Branch> builder)
         {
+            builder.HasQueryFilter(b => b.SoftDeletedOn == null);
             builder.Property(b => b.Code).HasMaxLength(20).IsRequired();
             builder.Property(b => b.Name).HasMaxLength(200).IsRequired();
             builder.Property(b => b.Description).HasMaxLength(500);
@@ -25,8 +26,8 @@ namespace PharmacyMS.Infrastructure.Persistence.Configurations.Branches
                 .HasConstraintName("FK_Branches_AspNetUsers_ManagerUserId")
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasIndex(b => b.Name).IsUnique();
-            builder.HasIndex(b => b.Code).IsUnique();
+            builder.HasIndex(b => b.Name).IsUnique().HasFilter("[SoftDeletedOn] IS NULL");
+            builder.HasIndex(b => b.Code).IsUnique().HasFilter("[SoftDeletedOn] IS NULL");
             builder.HasIndex(b => b.LicenseNumber).IsUnique();
         }
     }

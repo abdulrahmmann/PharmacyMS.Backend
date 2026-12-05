@@ -9,6 +9,7 @@ namespace PharmacyMS.Infrastructure.Persistence.Configurations.Users
     {
         public void Configure(EntityTypeBuilder<User> builder)
         {
+            builder.HasQueryFilter(u => u.SoftDeletedOn == null);
             builder.Property(u => u.FullName).HasMaxLength(200).IsRequired();
             builder.Property(u => u.NationalId).HasMaxLength(20).IsRequired();
             builder.Property(u => u.ProfileImageUrl).HasMaxLength(500);

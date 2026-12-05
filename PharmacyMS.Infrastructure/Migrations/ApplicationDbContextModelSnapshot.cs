@@ -17,7 +17,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205103022_InitialCreat";
+    public override string LastMigrationId => "20261205140212_SoftDeleteFilteredUniqueIndexes";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -263,7 +263,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("Code")
-                    .IsUnique();
+                    .IsUnique()
+                    .HasFilter("[SoftDeletedOn] IS NULL");
 
                 b.HasIndex("LicenseNumber")
                     .IsUnique();
@@ -271,7 +272,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ManagerUserId");
 
                 b.HasIndex("Name")
-                    .IsUnique();
+                    .IsUnique()
+                    .HasFilter("[SoftDeletedOn] IS NULL");
 
                 b.ToTable("Branches");
             });
@@ -458,7 +460,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("Name")
-                    .IsUnique();
+                    .IsUnique()
+                    .HasFilter("[SoftDeletedOn] IS NULL");
 
                 b.ToTable("DosageForms");
             });
@@ -501,7 +504,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("Name")
-                    .IsUnique();
+                    .IsUnique()
+                    .HasFilter("[SoftDeletedOn] IS NULL");
 
                 b.ToTable("Ingredients");
             });
@@ -591,7 +595,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("Name")
-                    .IsUnique();
+                    .IsUnique()
+                    .HasFilter("[SoftDeletedOn] IS NULL");
 
                 b.ToTable("Manufacturers");
             });
@@ -729,7 +734,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("Name")
-                    .IsUnique();
+                    .IsUnique()
+                    .HasFilter("[SoftDeletedOn] IS NULL");
 
                 b.ToTable("MedicineBrands");
             });
@@ -782,7 +788,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("Name")
-                    .IsUnique();
+                    .IsUnique()
+                    .HasFilter("[SoftDeletedOn] IS NULL");
 
                 b.ToTable("MedicineCategories");
             });
@@ -935,7 +942,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("Name")
-                    .IsUnique();
+                    .IsUnique()
+                    .HasFilter("[SoftDeletedOn] IS NULL");
 
                 b.ToTable("MedicineTypes");
             });
@@ -984,7 +992,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("Name")
-                    .IsUnique();
+                    .IsUnique()
+                    .HasFilter("[SoftDeletedOn] IS NULL");
 
                 b.ToTable("MedicineUnits");
             });
@@ -1084,7 +1093,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ScientificName");
 
                 b.HasIndex("Sku")
-                    .IsUnique();
+                    .IsUnique()
+                    .HasFilter("[SoftDeletedOn] IS NULL");
 
                 b.ToTable("Medicines");
             });
@@ -1299,7 +1309,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("Name")
-                    .IsUnique();
+                    .IsUnique()
+                    .HasFilter("[SoftDeletedOn] IS NULL");
 
                 b.HasIndex("TaxNumber")
                     .IsUnique()
@@ -1350,7 +1361,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("Name")
-                    .IsUnique();
+                    .IsUnique()
+                    .HasFilter("[SoftDeletedOn] IS NULL");
 
                 b.ToTable("UserTypes");
             });

@@ -8,6 +8,7 @@ namespace PharmacyMS.Infrastructure.Persistence.Configurations.Medicines
     {
         public void Configure(EntityTypeBuilder<Medicine> builder)
         {
+            builder.HasQueryFilter(m => m.SoftDeletedOn == null);
             builder.Property(m => m.Name).HasMaxLength(200).IsRequired();
             builder.Property(m => m.ScientificName).HasMaxLength(200).IsRequired();
             builder.Property(m => m.Description).HasMaxLength(1000);
@@ -50,7 +51,7 @@ namespace PharmacyMS.Infrastructure.Persistence.Configurations.Medicines
                 .HasConstraintName("FK_Medicines_Manufacturers_ManufacturerId")
                 .OnDelete(DeleteBehavior.Restrict);
 
-            builder.HasIndex(m => m.Sku).IsUnique();
+            builder.HasIndex(m => m.Sku).IsUnique().HasFilter("[SoftDeletedOn] IS NULL");
             builder.HasIndex(m => m.Name);
             builder.HasIndex(m => m.ScientificName);
         }
