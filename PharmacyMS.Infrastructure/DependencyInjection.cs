@@ -27,6 +27,7 @@ namespace PharmacyMS.Infrastructure
             services.AddIdentityDependencies();
             services.AddAuthenticationDependencies(configuration);
             services.AddBackgroundJobsDependencies(connectionString);
+            services.AddRepositoriesDependencies();
 
             return services;
         }
@@ -121,6 +122,13 @@ namespace PharmacyMS.Infrastructure
                 }));
 
             services.AddHangfireServer();
+
+            return services;
+        }
+
+        private static IServiceCollection AddRepositoriesDependencies(this IServiceCollection services)
+        {
+            services.AddScoped(typeof(ICoreRepository<>), typeof(CoreRepository<>));
 
             return services;
         }
