@@ -1,4 +1,7 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using FluentValidation;
+using Mapster;
+using MapsterMapper;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace PharmacyMS.Application
@@ -7,7 +10,16 @@ namespace PharmacyMS.Application
     {
         public static IServiceCollection AddApplicationDependencies(this IServiceCollection services, IConfiguration configuration)
         {
+            // register fluent validation.
+            var assembly = typeof(DependencyInjection).Assembly;
 
+            services.AddValidatorsFromAssembly(assembly);
+
+            // register mapster.
+            var mapsterConfig = TypeAdapterConfig.GlobalSettings;
+            mapsterConfig.Scan(assembly);
+            services.AddSingleton(mapsterConfig);
+            services.AddScoped<IMapper, ServiceMapper>();
 
             return services;
         }
