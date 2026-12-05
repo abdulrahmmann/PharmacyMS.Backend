@@ -6,9 +6,12 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
+using PharmacyMS.Application.Common.Interfaces;
 using PharmacyMS.Domain.Users;
 using PharmacyMS.Infrastructure.Authentication;
 using PharmacyMS.Infrastructure.Persistence;
+using PharmacyMS.Infrastructure.Persistence.Interceptors;
+using PharmacyMS.Infrastructure.Persistence.Repositories;
 using System.Text;
 
 namespace PharmacyMS.Infrastructure
@@ -30,8 +33,20 @@ namespace PharmacyMS.Infrastructure
 
         private static IServiceCollection AddPersistenceDependencies(this IServiceCollection services, string connectionString)
         {
-            // Add Db Context with SQL Server.
-            services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(connectionString));
+            // Add HttpContextAccessor.
+            services.AddHttpContextAccessor();
+            services.AddScoped<ICurrentUserService, CurrentUserService>();
+
+            // Add Interceptors.
+            services.AddScoped<SoftDeleteInterceptor>();
+            services.AddScoped<AuditableEntityInterceptor>();
+
+            // Add Db Context with SQL Server and Interceptors.
+            services.AddDbContext<ApplicationDbContext>((interceptor, options) =>
+                options.UseSqlServer(connectionString)
+                .AddInterceptors(
+                    interceptor.GetRequiredService<SoftDeleteInterceptor>(),
+                    interceptor.GetRequiredService<AuditableEntityInterceptor>()));
 
             return services;
         }
