@@ -7,9 +7,11 @@ namespace PharmacyMS.Domain.Medicines.Errors
         public static Error NameRequired => Error.Validation("Medicine.Name.Required", "Medicine name is required.");
         public static Error ScientificNameRequired => Error.Validation("Medicine.ScientificName.Required", "Scientific name is required.");
         public static Error SkuRequired => Error.Validation("Medicine.Sku.Required", "SKU is required.");
+        public static Error SkuAlreadyExists => Error.Validation("Medicine.Sku.AlreadyExists", "A medicine with this SKU already exists.");
         public static Error BaseUnitNotFound => Error.NotFound("Medicine.BaseUnit.NotFound", "The selected base unit was not found.");
         public static Error PackagingRequired => Error.BusinessRule("Medicine.Packaging.Required", "A medicine must have at least one packaging.");
 
+        public static Error LookupNotFound(string lookup) => Error.NotFound($"Medicine.{lookup} NotFound", $"{lookup} was not found.");
         public static Error NotFound => Error.NotFound("Medicine.NotFound", "Medicine was not found.");
         public static Error SkuDuplicate => Error.Conflict("Medicine.Sku.Duplicate", "A medicine with this SKU already exists.");
         public static Error HasBatches => Error.Conflict("Medicine.HasBatches", "Cannot delete a medicine that has batches.");
