@@ -2,68 +2,54 @@ using Hangfire;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Authorization;
+using PharmacyMS.Api.Middlewares;
 using PharmacyMS.Application;
 using PharmacyMS.Infrastructure;
 using Scalar.AspNetCore;
 using Serilog;
 
-Log.Logger = new LoggerConfiguration()
-    .WriteTo.Console()
-    .WriteTo.File("Logs/pharmacyms-startup-.log", rollingInterval: RollingInterval.Day)
-    .CreateBootstrapLogger();
+var builder = WebApplication.CreateBuilder(args);
 
-try
+// Add services to the container.
+builder.Services.AddControllers(options =>
 {
-    var builder = WebApplication.CreateBuilder(args);
+    options.Filters.Add(new ProducesAttribute("application/json"));
+    options.Filters.Add(new ConsumesAttribute("application/json"));
 
-    // Add services to the container.
+    var policy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
+    options.Filters.Add(new AuthorizeFilter(policy));
+}).AddXmlSerializerFormatters();
+// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 
-    builder.Services.AddControllers(options =>
-    {
-        options.Filters.Add(new ProducesAttribute("application/json"));
-        options.Filters.Add(new ConsumesAttribute("application/json"));
+builder.Services
+    .AddApiDependencies(builder.Configuration)
+    .AddInfrastructureDependencies(builder.Configuration)
+    .AddApplicationDependencies(builder.Configuration);
 
-        var policy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
-        options.Filters.Add(new AuthorizeFilter(policy));
-    }).AddXmlSerializerFormatters();
-    // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+var app = builder.Build();
 
-    builder.Services
-        .AddApiDependencies(builder.Configuration)
-        .AddInfrastructureDependencies(builder.Configuration)
-        .AddApplicationDependencies(builder.Configuration);
-
-    var app = builder.Build();
-
-    // Configure the HTTP request pipeline.
-    if (app.Environment.IsDevelopment())
-    {
-        app.MapOpenApi();
-        app.MapScalarApiReference();
-        app.UseHangfireDashboard("/hangfire");
-    }
-
-    app.UseSerilogRequestLogging();
-
-    app.UseHttpsRedirection();
-
-    app.UseRouting();
-
-    app.UseCors();
-
-    app.UseAuthentication();
-
-    app.UseAuthorization();
-
-    app.MapControllers();
-
-    app.Run();
-}
-catch (Exception ex) when (ex is not HostAbortedException)
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
 {
-    Log.Fatal(ex, "Application terminated unexpectedly");
+    app.MapOpenApi();
+    app.MapScalarApiReference();
+    app.UseHangfireDashboard("/hangfire");
 }
-finally
-{
-    Log.CloseAndFlush();
-}
+
+app.UseExceptionHandlingMiddleware();
+
+app.UseSerilogRequestLogging();
+
+app.UseHttpsRedirection();
+
+app.UseRouting();
+
+app.UseCors();
+
+app.UseAuthentication();
+
+app.UseAuthorization();
+
+app.MapControllers();
+
+app.Run();
