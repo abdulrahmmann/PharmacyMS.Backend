@@ -8,6 +8,8 @@ namespace PharmacyMS.Infrastructure.Persistence.Configurations.Inventories
     {
         public void Configure(EntityTypeBuilder<Inventory> builder)
         {
+            builder.Property(b => b.RowVersion).IsRowVersion();
+
             builder.HasOne(i => i.Branch)
                 .WithMany(b => b.Inventories)
                 .HasForeignKey(i => i.BranchId)

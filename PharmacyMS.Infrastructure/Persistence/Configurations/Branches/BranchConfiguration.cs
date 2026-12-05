@@ -14,6 +14,8 @@ namespace PharmacyMS.Infrastructure.Persistence.Configurations.Branches
             builder.Property(b => b.Description).HasMaxLength(500);
             builder.Property(b => b.LicenseNumber).HasMaxLength(50).IsRequired();
 
+            builder.Property(b => b.RowVersion).IsRowVersion();
+
             builder.ComplexProperty(b => b.Address, ValueObjectConfiguration.ConfigureAddress);
             builder.ComplexProperty(b => b.ContactInfo, ValueObjectConfiguration.ConfigureContactInfo);
 
