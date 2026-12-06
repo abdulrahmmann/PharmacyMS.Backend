@@ -1,0 +1,220 @@
+﻿using MessagePack;
+using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Logging;
+using PharmacyMS.Application.Common.Caching;
+using PharmacyMS.Application.Common.Interfaces;
+using PharmacyMS.Application.Common.Models;
+using PharmacyMS.Application.Features.Medicines.Common;
+using PharmacyMS.Domain.Medicines;
+using System.Linq.Expressions;
+
+namespace PharmacyMS.Infrastructure.Caching.Medicines
+{
+    public class MedicineCacheService(
+        ICoreRepository<Medicine> medicineRepository,
+        ILogger<MedicineCacheService> logger,
+        IDistributedCache distributedCache) : IMedicineCacheService
+    {
+        private static readonly DistributedCacheEntryOptions CacheOptions = new()
+        {
+            AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(30)
+        };
+
+        public async Task<IReadOnlyList<MedicineResponse>> GetAllMedicinesAsync(CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                logger.LogInformation($"Start loading medicines from cache");
+
+                var cacheData = await distributedCache.GetAsync(MedicineCacheKeys.AllMedicinesKey, cancellationToken);
+
+                if (cacheData is not null)
+                {
+                    logger.LogInformation("Medicines loaded from cache");
+                    return MessagePackSerializer.Deserialize<List<MedicineResponse>>(cacheData);
+                }
+
+                logger.LogInformation("Medicines not found in cache");
+
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Failed to read medicines from cache");
+            }
+
+            logger.LogInformation("Medicines loaded from database");
+
+            var medicines = await medicineRepository.GetListAsync(
+                options: new QueryOptions<Medicine>
+                {
+                    AsTracking = false
+                },
+                selector: MedicineSelector,
+                cancellationToken: cancellationToken
+            );
+
+            await SetAllAsync(medicines, cancellationToken);
+
+            logger.LogInformation("Medicines saved to cache");
+
+            return medicines;
+        }
+
+        public async Task<MedicineResponse?> GetMedicineByIdAsync(int MedicineId, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                logger.LogInformation($"Start loading medicine by id: {MedicineId} from cache");
+
+                if (MedicineId <= 0)
+                {
+                    logger.LogWarning($"Invalid medicine id: {MedicineId}");
+                    return null;
+                }
+
+                var cacheData = await distributedCache.GetAsync(MedicineCacheKeys.MedicineByIdKey(MedicineId), cancellationToken);
+
+                if (cacheData is not null)
+                {
+                    logger.LogInformation($"Medicine by id: {MedicineId} loaded from cache");
+                    return MessagePackSerializer.Deserialize<MedicineResponse>(cacheData);
+                }
+
+                logger.LogInformation($"Medicine by id: {MedicineId} not found in cache");
+
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Failed to read medicines from cache");
+            }
+
+            logger.LogInformation($"Medicine by id: {MedicineId} loaded from database");
+
+            var medicine = await medicineRepository.GetSingleAsync(
+                options: new QueryOptions<Medicine>
+                {
+                    AsTracking = false,
+                    Predicate = m => m.Id == MedicineId
+                },
+                selector: MedicineSelector,
+                cancellationToken: cancellationToken
+             );
+
+            await SetAsync(medicine, cancellationToken);
+
+            logger.LogInformation($"Medicine by id: {MedicineId} saved to cache");
+
+            return medicine;
+        }
+
+        public async Task SetAsync(MedicineResponse medicine, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                logger.LogInformation($"Start saving medicine to cache: {medicine.Id}");
+
+                if (medicine is null)
+                {
+                    logger.LogWarning($"Medicine is null, cannot save to cache");
+                    return;
+                }
+
+                var cachedData = MessagePackSerializer.Serialize<MedicineResponse>(medicine);
+
+                await distributedCache.SetAsync(
+                    key: MedicineCacheKeys.MedicineByIdKey(medicine.Id),
+                    value: cachedData,
+                    options: CacheOptions,
+                    token: cancellationToken);
+
+                logger.LogInformation($"Medicine saved to cache: {medicine.Id}");
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, $"Failed to save medicine {medicine.Id} to cache");
+            }
+        }
+
+        public async Task SetAllAsync(IReadOnlyList<MedicineResponse> medicines, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                logger.LogInformation($"Start saving medicines to cache");
+
+                if (medicines.Count <= 0)
+                {
+                    logger.LogWarning($"Medicines is empty, cannot save to cache");
+                    return;
+                }
+
+                var cachedData = MessagePackSerializer.Serialize<IReadOnlyList<MedicineResponse>>(medicines);
+
+                await distributedCache.SetAsync(
+                    key: MedicineCacheKeys.AllMedicinesKey,
+                    value: cachedData,
+                    options: CacheOptions,
+                    token: cancellationToken);
+
+                logger.LogInformation($"Medicines saved to cache");
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Failed to save medicines to cache");
+            }
+        }
+
+        public async Task RemoveAsync(int medicineId, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                logger.LogInformation($"Start removing medicine id: {medicineId} from cache");
+
+                if (medicineId <= 0)
+                {
+                    logger.LogWarning($"Invalid medicine id: {medicineId}");
+                    return;
+                }
+
+                await distributedCache.RemoveAsync(
+                    key: MedicineCacheKeys.MedicineByIdKey(medicineId),
+                    token: cancellationToken
+                 );
+
+                logger.LogInformation($"Medicine by id: {medicineId} removed from cache");
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, $"Failed to remove medicine id: {medicineId} from cache");
+            }
+        }
+
+        public async Task RemoveAllAsync(CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                logger.LogInformation($"Start removing all medicines from cache");
+
+                await distributedCache.RemoveAsync(
+                    key: MedicineCacheKeys.AllMedicinesKey,
+                    token: cancellationToken
+                 );
+
+                logger.LogInformation($"All medicines removed from cache");
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, $"Failed to remove medicines from cache");
+            }
+        }
+
+        private static readonly Expression<Func<Medicine, MedicineResponse>> MedicineSelector =
+            m => new MedicineResponse(
+                m.Id, m.Name, m.ScientificName, m.Description, m.Sku, m.RequiresPrescription, m.ImageUrl,
+                m.MedicineCategoryId, m.MedicineCategory.Name,
+                m.MedicineTypeId, m.MedicineType.Name,
+                m.MedicineBrandId, m.MedicineBrand != null ? m.MedicineBrand.Name : null,
+                m.BaseUnitId, m.BaseUnit.Name,
+                m.DosageFormId, m.DosageForm.Name,
+                m.ManufacturerId, m.Manufacturer.Name);
+    }
+}
