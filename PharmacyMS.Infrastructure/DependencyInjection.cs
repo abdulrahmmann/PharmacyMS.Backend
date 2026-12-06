@@ -6,9 +6,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
+using PharmacyMS.Application.Common.Caching;
 using PharmacyMS.Application.Common.Interfaces;
 using PharmacyMS.Domain.Users;
 using PharmacyMS.Infrastructure.Authentication;
+using PharmacyMS.Infrastructure.Caching.Medicines;
 using PharmacyMS.Infrastructure.Persistence;
 using PharmacyMS.Infrastructure.Persistence.Interceptors;
 using PharmacyMS.Infrastructure.Persistence.Repositories;
@@ -23,11 +25,15 @@ namespace PharmacyMS.Infrastructure
             var connectionString = configuration.GetConnectionString("DefaultConnection")
                     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' was not found.");
 
+            var redisConnectionString = configuration.GetConnectionString("Redis")
+                    ?? throw new InvalidOperationException("Connection string 'Redis' was not found.");
+
             services.AddPersistenceDependencies(connectionString);
             services.AddIdentityDependencies();
             services.AddAuthenticationDependencies(configuration);
             services.AddBackgroundJobsDependencies(connectionString);
             services.AddRepositoriesDependencies();
+            services.AddCacheServicesDependencies(redisConnectionString);
 
             return services;
         }
@@ -131,6 +137,19 @@ namespace PharmacyMS.Infrastructure
             services.AddScoped(typeof(ICoreRepository<>), typeof(CoreRepository<>));
 
             services.AddScoped<IUnitOfWork, UnitOfWork>();
+
+            return services;
+        }
+
+        private static IServiceCollection AddCacheServicesDependencies(this IServiceCollection services, string redisConnectionString)
+        {
+            services.AddStackExchangeRedisCache(options =>
+            {
+                options.Configuration = redisConnectionString;
+                options.InstanceName = "PharmacyMS:";
+            });
+
+            services.AddScoped<IMedicineCacheService, MedicineCacheService>();
 
             return services;
         }
