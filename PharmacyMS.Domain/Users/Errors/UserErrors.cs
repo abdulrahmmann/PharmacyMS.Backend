@@ -1,0 +1,16 @@
+﻿using PharmacyMS.Domain.Common.Results;
+
+namespace PharmacyMS.Domain.Users.Errors
+{
+    public static class UserErrors
+    {
+        public static Error NotFound => Error.NotFound("User.NotFound", "User was not found.");
+        public static Error UserNameAlreadyExists => Error.Conflict("User.UserName.AlreadyExists", "Username is already taken.");
+        public static Error EmailAlreadyExists => Error.Conflict("User.Email.AlreadyExists", "Email is already in use.");
+        public static Error NationalIdAlreadyExists => Error.Conflict("User.NationalId.AlreadyExists", "National ID is already registered.");
+        public static Error UserTypeNotFound => Error.NotFound("User.UserType.NotFound", "User type was not found.");
+        public static Error BranchNotFound => Error.NotFound("User.Branch.NotFound", "Branch was not found.");
+        public static Error InvalidCredentials => Error.Unauthorized("User.InvalidCredentials", "Invalid username or password.");
+        public static Error Inactive => Error.Forbidden("User.Inactive", "Account is not active.");
+    }
+}
