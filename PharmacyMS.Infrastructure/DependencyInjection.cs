@@ -35,6 +35,9 @@ namespace PharmacyMS.Infrastructure
             services.AddRepositoriesDependencies();
             services.AddCacheServicesDependencies(redisConnectionString);
 
+            // register token service
+            services.AddScoped<ITokenService, TokenService>();
+
             return services;
         }
 
