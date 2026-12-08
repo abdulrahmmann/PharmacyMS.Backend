@@ -13,6 +13,9 @@ namespace PharmacyMS.Application
             // register fluent validation.
             var assembly = typeof(DependencyInjection).Assembly;
 
+            // register mediatr.
+            services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(assembly));
+
             services.AddValidatorsFromAssembly(assembly);
 
             // register mapster.
