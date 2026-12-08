@@ -2,6 +2,7 @@ using Hangfire;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Authorization;
+using PharmacyMS.Api.Extensions;
 using PharmacyMS.Api.Middlewares;
 using PharmacyMS.Application;
 using PharmacyMS.Infrastructure;
@@ -43,6 +44,8 @@ app.UseSerilogRequestLogging();
 app.UseHttpsRedirection();
 
 app.UseRouting();
+
+app.UseRateLimiter();
 
 app.UseCors();
 
