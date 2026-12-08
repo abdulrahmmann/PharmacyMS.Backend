@@ -22,10 +22,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Controllers\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\PharmacyMS.Application\PharmacyMS.Application.csproj" />
     <ProjectReference Include="..\PharmacyMS.Infrastructure\PharmacyMS.Infrastructure.csproj" />
   </ItemGroup>
