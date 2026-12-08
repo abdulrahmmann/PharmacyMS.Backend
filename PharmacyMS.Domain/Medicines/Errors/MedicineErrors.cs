@@ -6,6 +6,9 @@ namespace PharmacyMS.Domain.Medicines.Errors
     {
         public static Error NameRequired => Error.Validation("Medicine.Name.Required", "Medicine name is required.");
         public static Error ScientificNameRequired => Error.Validation("Medicine.ScientificName.Required", "Scientific name is required.");
+        public static Error DescriptionRequired => Error.Validation("Medicine.Description.Required", "Description is required.");
+        public static Error ImageUrlRequired => Error.Validation("Medicine.ImageUrl.Required", "Image URL is required.");
+        public static Error MedicineBrandRequired => Error.Validation("Medicine.MedicineBrand.Required", "Brand is required.");
         public static Error SkuRequired => Error.Validation("Medicine.Sku.Required", "SKU is required.");
         public static Error SkuAlreadyExists => Error.Validation("Medicine.Sku.AlreadyExists", "A medicine with this SKU already exists.");
         public static Error BaseUnitNotFound => Error.NotFound("Medicine.BaseUnit.NotFound", "The selected base unit was not found.");

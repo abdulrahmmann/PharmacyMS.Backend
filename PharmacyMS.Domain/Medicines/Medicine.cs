@@ -8,10 +8,10 @@ namespace PharmacyMS.Domain.Medicines
     {
         public string Name { get; set; } = null!;
         public string ScientificName { get; set; } = null!;
-        public string? Description { get; set; }
+        public string Description { get; set; } = null!;
         public string Sku { get; set; } = null!;
         public bool RequiresPrescription { get; set; }
-        public string? ImageUrl { get; set; }
+        public string ImageUrl { get; set; } = null!;
 
         public int MedicineCategoryId { get; set; }
         public MedicineCategory MedicineCategory { get; set; } = null!;
@@ -19,8 +19,8 @@ namespace PharmacyMS.Domain.Medicines
         public int MedicineTypeId { get; set; }
         public MedicineType MedicineType { get; set; } = null!;
 
-        public int? MedicineBrandId { get; set; }
-        public MedicineBrand? MedicineBrand { get; set; }
+        public int MedicineBrandId { get; set; }
+        public MedicineBrand MedicineBrand { get; set; } = null!;
 
         public int BaseUnitId { get; set; }
         public MedicineUnit BaseUnit { get; set; } = null!;

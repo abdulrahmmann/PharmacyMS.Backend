@@ -11,9 +11,9 @@ namespace PharmacyMS.Infrastructure.Persistence.Configurations.Medicines
             builder.HasQueryFilter(m => m.SoftDeletedOn == null);
             builder.Property(m => m.Name).HasMaxLength(200).IsRequired();
             builder.Property(m => m.ScientificName).HasMaxLength(200).IsRequired();
-            builder.Property(m => m.Description).HasMaxLength(1000);
+            builder.Property(m => m.Description).HasMaxLength(1000).IsRequired();
             builder.Property(m => m.Sku).HasMaxLength(50).IsRequired();
-            builder.Property(m => m.ImageUrl).HasMaxLength(500);
+            builder.Property(m => m.ImageUrl).HasMaxLength(500).IsRequired();
 
             builder.HasOne(m => m.MedicineCategory)
                 .WithMany(c => c.Medicines)
