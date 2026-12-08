@@ -29,8 +29,6 @@ namespace PharmacyMS.Infrastructure
 
             services.AddSignalR();
 
-            services.AddMediator(options => options.ServiceLifetime = ServiceLifetime.Scoped);
-
             services.AddCors(options => options.AddDefaultPolicy(policy => policy
                 .WithOrigins("http://localhost:4200")
                 .AllowAnyHeader()
