@@ -207,14 +207,28 @@ namespace PharmacyMS.Infrastructure.Caching.Medicines
             }
         }
 
+        #region Private Methods
         private static readonly Expression<Func<Medicine, MedicineResponse>> MedicineSelector =
-            m => new MedicineResponse(
-                m.Id, m.Name, m.ScientificName, m.Description, m.Sku, m.RequiresPrescription, m.ImageUrl,
-                m.MedicineCategoryId, m.MedicineCategory.Name,
-                m.MedicineTypeId, m.MedicineType.Name,
-                m.MedicineBrandId, m.MedicineBrand != null ? m.MedicineBrand.Name : null,
-                m.BaseUnitId, m.BaseUnit.Name,
-                m.DosageFormId, m.DosageForm.Name,
-                m.ManufacturerId, m.Manufacturer.Name);
+            medicine => new MedicineResponse(
+                medicine.Id,
+                medicine.Name,
+                medicine.ScientificName,
+                medicine.Description,
+                medicine.Sku,
+                medicine.RequiresPrescription,
+                medicine.ImageUrl,
+                medicine.MedicineCategoryId,
+                medicine.MedicineCategory.Name,
+                medicine.MedicineTypeId,
+                medicine.MedicineType.Name,
+                medicine.MedicineBrandId,
+                medicine.MedicineBrand.Name,
+                medicine.BaseUnitId,
+                medicine.BaseUnit.Name,
+                medicine.DosageFormId,
+                medicine.DosageForm.Name,
+                medicine.ManufacturerId,
+                medicine.Manufacturer.Name);
+        #endregion
     }
 }
