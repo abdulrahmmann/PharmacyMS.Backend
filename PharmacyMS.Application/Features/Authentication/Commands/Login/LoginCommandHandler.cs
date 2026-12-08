@@ -18,7 +18,7 @@ namespace PharmacyMS.Application.Features.Authentication.Commands.Login
     {
         public async Task<ServiceOperationResult<LoginResponse>> Handle(LoginCommand command, CancellationToken cancellationToken)
         {
-            logger.LogInformation($"Login Command Handler is called, parameters: {command.LoginRequest.Email}");
+            logger.LogDebug($"Login Command Handler is called with parameter email: {command.LoginRequest.Email}");
 
             var result = new ServiceOperationResult<LoginResponse>();
 
