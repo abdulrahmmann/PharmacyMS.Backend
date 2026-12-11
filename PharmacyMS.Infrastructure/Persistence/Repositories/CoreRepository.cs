@@ -201,6 +201,49 @@ namespace PharmacyMS.Infrastructure.Persistence.Repositories
             }, cancellationToken);
         }
 
+        public async Task<int> BulkChangeLockoutAsync(IReadOnlyCollection<int> ids, bool lockOut, string? performedBy, CancellationToken cancellationToken = default)
+        {
+            if (!typeof(ILockoutEntity).IsAssignableFrom(typeof(TEntity)))
+                throw new InvalidOperationException($"{typeof(TEntity).Name} does not implement {nameof(ILockoutEntity)}.");
+
+            if (ids.Count == 0)
+                return 0;
+
+            var now = DateTimeOffset.UtcNow;
+            var isModificationEntity = typeof(IModificationEntity).IsAssignableFrom(typeof(TEntity));
+
+            var query = _dbSet.Where(e => ids.Contains(e.Id));
+
+            query = lockOut
+                ? query.Where(e =>
+                    !EF.Property<bool>(e, nameof(ILockoutEntity.LockoutEnabled)) ||
+                    EF.Property<DateTimeOffset?>(e, nameof(ILockoutEntity.LockoutEnd)) == null ||
+                    EF.Property<DateTimeOffset?>(e, nameof(ILockoutEntity.LockoutEnd)) <= now)
+                : query.Where(e =>
+                    EF.Property<bool>(e, nameof(ILockoutEntity.LockoutEnabled)) &&
+                    EF.Property<DateTimeOffset?>(e, nameof(ILockoutEntity.LockoutEnd)) > now);
+
+            return await query.ExecuteUpdateAsync(setters =>
+            {
+                if (lockOut)
+                {
+                    setters.SetProperty(e => EF.Property<bool>(e, nameof(ILockoutEntity.LockoutEnabled)), true);
+                    setters.SetProperty(e => EF.Property<DateTimeOffset?>(e, nameof(ILockoutEntity.LockoutEnd)), (DateTimeOffset?)DateTimeOffset.MaxValue);
+                }
+                else
+                {
+                    setters.SetProperty(e => EF.Property<DateTimeOffset?>(e, nameof(ILockoutEntity.LockoutEnd)), (DateTimeOffset?)null);
+                    setters.SetProperty(e => EF.Property<int>(e, nameof(ILockoutEntity.AccessFailedCount)), 0);
+                }
+
+                if (isModificationEntity)
+                {
+                    setters.SetProperty(e => EF.Property<DateTimeOffset?>(e, nameof(IModificationEntity.ModifiedOn)), now);
+                    setters.SetProperty(e => EF.Property<string?>(e, nameof(IModificationEntity.ModifiedBy)), performedBy);
+                }
+            }, cancellationToken);
+        }
+
         #region Private Methods
         private IQueryable<TEntity> BuildQuery(QueryOptions<TEntity>? options = null)
         {

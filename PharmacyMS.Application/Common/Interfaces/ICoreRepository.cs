@@ -64,5 +64,11 @@ namespace PharmacyMS.Application.Common.Interfaces
             IReadOnlyCollection<int> ids,
             string? performedBy,
             CancellationToken cancellationToken = default);
+
+        Task<int> BulkChangeLockoutAsync(
+            IReadOnlyCollection<int> ids,
+            bool lockOut,
+            string? performedBy,
+            CancellationToken cancellationToken = default);
     }
 }
