@@ -2,6 +2,7 @@ using Asp.Versioning;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PharmacyMS.Application.Features.Users.Queries.GetCurrentUser;
 using PharmacyMS.Application.Features.Users.Queries.GetUserById;
 using PharmacyMS.Application.Features.Users.Queries.GetUsers;
 using PharmacyMS.Application.Features.Users.Queries.GetUsersByBranch;
@@ -42,6 +43,17 @@ namespace PharmacyMS.Api.Controllers
         public async Task<IActionResult> GetUsersByBranch(int branchId, CancellationToken cancellationToken)
         {
             var result = await mediator.Send(new GetUsersByBranchQuery(branchId), cancellationToken);
+
+            if (!result.IsSuccess)
+                return HandleFailure(result);
+
+            return Ok(result);
+        }
+
+        [HttpGet("me")]
+        public async Task<IActionResult> GetCurrentUser(CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(new GetCurrentUserQuery(), cancellationToken);
 
             if (!result.IsSuccess)
                 return HandleFailure(result);
