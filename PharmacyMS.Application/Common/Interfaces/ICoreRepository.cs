@@ -5,7 +5,7 @@ using System.Linq.Expressions;
 
 namespace PharmacyMS.Application.Common.Interfaces
 {
-    public interface ICoreRepository<TEntity> where TEntity : BaseEntity
+    public interface ICoreRepository<TEntity> where TEntity : class, IEntity
     {
         Task AddAsync(TEntity entity, CancellationToken cancellationToken = default);
         Task AddRangeAsync(IEnumerable<TEntity> entities, CancellationToken cancellationToken = default);

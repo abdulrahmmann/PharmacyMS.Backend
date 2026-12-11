@@ -10,7 +10,7 @@ namespace PharmacyMS.Infrastructure.Persistence.Repositories
     {
         private Dictionary<Type, object> _repositories = new Dictionary<Type, object>();
 
-        public ICoreRepository<T> GetRepository<T>() where T : BaseEntity
+        public ICoreRepository<T> GetRepository<T>() where T : class, IEntity
             => serviceProvider.GetRequiredService<ICoreRepository<T>>();
 
         public IDbTransaction BeginTransaction()

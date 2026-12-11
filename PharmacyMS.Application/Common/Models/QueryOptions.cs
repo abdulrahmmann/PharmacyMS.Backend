@@ -4,7 +4,7 @@ using System.Linq.Expressions;
 
 namespace PharmacyMS.Application.Common.Models
 {
-    public sealed record QueryOptions<TEntity> where TEntity : BaseEntity
+    public sealed record QueryOptions<TEntity> where TEntity : class, IEntity
     {
         public Expression<Func<TEntity, bool>>? Predicate { get; init; }
         public Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>>? OrderBy { get; init; }

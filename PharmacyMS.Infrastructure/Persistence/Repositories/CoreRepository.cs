@@ -7,7 +7,7 @@ using System.Linq.Expressions;
 
 namespace PharmacyMS.Infrastructure.Persistence.Repositories
 {
-    public class CoreRepository<TEntity>(ApplicationDbContext dbContext) : ICoreRepository<TEntity> where TEntity : BaseEntity
+    public class CoreRepository<TEntity>(ApplicationDbContext dbContext) : ICoreRepository<TEntity> where TEntity : class, IEntity
     {
         private readonly DbSet<TEntity> _dbSet = dbContext.Set<TEntity>();
 

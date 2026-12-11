@@ -5,7 +5,7 @@ namespace PharmacyMS.Application.Common.Interfaces
 {
     public interface IUnitOfWork : IDisposable
     {
-        ICoreRepository<T> GetRepository<T>() where T : BaseEntity;
+        ICoreRepository<T> GetRepository<T>() where T : class, IEntity;
         IDbTransaction BeginTransaction();
         Task BeginTransactionAsync(CancellationToken cancellationToken = default);
         Task CommitAsync(CancellationToken cancellationToken = default);

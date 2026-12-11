@@ -7,7 +7,7 @@ using PharmacyMS.Domain.Users.Enums;
 
 namespace PharmacyMS.Domain.Users
 {
-    public class User : IdentityUser<int>, ICreationEntity, IModificationEntity, ISoftDeletionEntity, IActivationEntity
+    public class User : IdentityUser<int>, IEntity, ICreationEntity, IModificationEntity, ISoftDeletionEntity, IActivationEntity
     {
         public string FullName { get; set; } = null!;
         public GenderEnum Gender { get; set; }
