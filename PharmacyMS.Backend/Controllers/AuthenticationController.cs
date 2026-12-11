@@ -3,9 +3,11 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using PharmacyMS.Application.Features.Authentication.Commands.ChangePassword;
 using PharmacyMS.Application.Features.Authentication.Commands.Login;
 using PharmacyMS.Application.Features.Authentication.RateLimitPolicies;
 using PharmacyMS.Domain.Common.Extensions;
+using PharmacyMS.Domain.Common.Results;
 
 namespace PharmacyMS.Api.Controllers
 {
@@ -27,5 +29,28 @@ namespace PharmacyMS.Api.Controllers
 
             return Ok(result);
         }
+
+        [HttpPut("ChangePassword")]
+        public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request, CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(new ChangePasswordCommand(request), cancellationToken);
+
+            if (!result.IsSuccess)
+                return HandleFailure(result);
+
+            return Ok(result);
+        }
+
+        #region Private Methods
+        private IActionResult HandleFailure(ServiceOperationResult result)
+        {
+            var statusCode = result.Errors[0].Type.GetErrorCode();
+
+            if (statusCode == StatusCodes.Status204NoContent)
+                return NoContent();
+
+            return StatusCode(statusCode, result);
+        }
+        #endregion
     }
 }

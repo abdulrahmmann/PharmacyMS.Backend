@@ -19,5 +19,7 @@ namespace PharmacyMS.Domain.Users.Errors
         public static Error InvalidCredentials => Error.Unauthorized("User.InvalidCredentials", "Invalid email or password.");
         public static Error Inactive => Error.Forbidden("User.Inactive", "Account is not active.");
         public static Error LockedOut => Error.Forbidden("User.LockedOut", "Account is locked out.");
+
+        public static Error InvalidCurrentPassword => Error.Validation("User.InvalidCurrentPassword", "Current password is incorrect.");
     }
 }
