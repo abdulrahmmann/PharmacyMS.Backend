@@ -11,6 +11,7 @@ using PharmacyMS.Application.Common.Interfaces;
 using PharmacyMS.Domain.Users;
 using PharmacyMS.Infrastructure.Authentication;
 using PharmacyMS.Infrastructure.Caching.Medicines;
+using PharmacyMS.Infrastructure.Caching.Users;
 using PharmacyMS.Infrastructure.Persistence;
 using PharmacyMS.Infrastructure.Persistence.Interceptors;
 using PharmacyMS.Infrastructure.Persistence.Repositories;
@@ -152,6 +153,7 @@ namespace PharmacyMS.Infrastructure
                 options.InstanceName = "PharmacyMS:";
             });
 
+            services.AddScoped<IUserCacheService, UserCacheService>();
             services.AddScoped<IMedicineCacheService, MedicineCacheService>();
 
             return services;
