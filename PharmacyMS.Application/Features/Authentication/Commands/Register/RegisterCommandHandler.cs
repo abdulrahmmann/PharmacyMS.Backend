@@ -45,6 +45,15 @@ namespace PharmacyMS.Application.Features.Authentication.Commands.Register
                 return result;
             }
 
+            var existingUser = await userManager.FindByEmailAsync(request.Email);
+
+            if (existingUser is not null)
+            {
+                logger.LogWarning($"Register failed for {request.Email}: Email already exists");
+                result.AddError(UserErrors.EmailAlreadyExists);
+                return result;
+            }
+
             var now = DateTimeOffset.UtcNow;
 
             var user = new User
