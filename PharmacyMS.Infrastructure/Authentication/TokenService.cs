@@ -26,13 +26,9 @@ namespace PharmacyMS.Infrastructure.Authentication
                 new(ClaimTypes.NameIdentifier, user.Id.ToString()),
                 new(ClaimTypes.Name, user.UserName!),
                 new(ClaimTypes.Email, user.Email!),
-                new("user_type_id", user.UserTypeId.ToString())
+                new("user_type_id", user.UserTypeId.ToString()),
+                new("user-branch_id", user.BranchId.ToString())
             };
-
-            if (user.BranchId.HasValue)
-            {
-                claims.Add(new Claim("user-branch_id", user.BranchId.Value.ToString()));
-            }
 
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtOptions.SecretKey));
             var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);

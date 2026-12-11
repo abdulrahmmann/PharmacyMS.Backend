@@ -101,8 +101,7 @@ namespace PharmacyMS.Application.Features.Authentication.Commands.Register
             if (!await userTypeRepository.AnyAsync(t => t.Id == request.UserTypeId, cancellationToken: cancellationToken))
                 errors.Add(UserErrors.UserTypeNotFound);
 
-            if (request.BranchId.HasValue &&
-                !await branchRepository.AnyAsync(b => b.Id == request.BranchId.Value, cancellationToken: cancellationToken))
+            if (!await branchRepository.AnyAsync(b => b.Id == request.BranchId, cancellationToken: cancellationToken))
                 errors.Add(UserErrors.BranchNotFound);
 
             return errors;

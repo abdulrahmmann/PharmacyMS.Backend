@@ -51,8 +51,7 @@ namespace PharmacyMS.Application.Features.Authentication.Commands.Register
                 .GreaterThan(0);
 
             RuleFor(x => x.BranchId)
-                .GreaterThan(0)
-                .When(x => x.BranchId.HasValue);
+                .GreaterThan(0);
         }
     }
 }

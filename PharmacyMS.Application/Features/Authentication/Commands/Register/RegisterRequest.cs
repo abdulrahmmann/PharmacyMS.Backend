@@ -13,6 +13,6 @@ namespace PharmacyMS.Application.Features.Authentication.Commands.Register
         string NationalId,
         Address Address,
         int UserTypeId,
-        int? BranchId
+        int BranchId
     );
 }

@@ -88,8 +88,6 @@ namespace PharmacyMS.Infrastructure.Caching.Medicines
                 logger.LogWarning(ex, "Failed to read medicines from cache");
             }
 
-            logger.LogInformation($"Medicine by id: {MedicineId} loaded from database");
-
             var medicine = await medicineRepository.GetSingleAsync(
                 options: new QueryOptions<Medicine>
                 {
@@ -99,6 +97,14 @@ namespace PharmacyMS.Infrastructure.Caching.Medicines
                 selector: MedicineSelector,
                 cancellationToken: cancellationToken
              );
+
+            logger.LogInformation($"Medicine by id: {MedicineId} loaded from database");
+
+            if (medicine is null)
+            {
+                logger.LogInformation($"Medicine by id: {MedicineId} is null");
+                return null;
+            }
 
             await SetAsync(medicine, cancellationToken);
 
