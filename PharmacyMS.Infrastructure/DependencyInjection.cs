@@ -10,6 +10,7 @@ using PharmacyMS.Application.Common.Caching;
 using PharmacyMS.Application.Common.Interfaces;
 using PharmacyMS.Domain.Users;
 using PharmacyMS.Infrastructure.Authentication;
+using PharmacyMS.Infrastructure.Caching.Branch;
 using PharmacyMS.Infrastructure.Caching.Medicines;
 using PharmacyMS.Infrastructure.Caching.Users;
 using PharmacyMS.Infrastructure.Persistence;
@@ -64,7 +65,6 @@ namespace PharmacyMS.Infrastructure
 
         private static IServiceCollection AddIdentityDependencies(this IServiceCollection services)
         {
-            // Add Identity services and configure the User and Role entities.
             services.AddIdentityCore<User>(options =>
             {
                 options.Password.RequiredLength = 8;
@@ -154,6 +154,7 @@ namespace PharmacyMS.Infrastructure
             });
 
             services.AddScoped<IUserCacheService, UserCacheService>();
+            services.AddScoped<IBranchCacheService, BranchCacheService>();
             services.AddScoped<IMedicineCacheService, MedicineCacheService>();
 
             return services;
