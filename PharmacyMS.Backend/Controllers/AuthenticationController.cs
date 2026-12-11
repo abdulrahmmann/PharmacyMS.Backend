@@ -6,7 +6,9 @@ using Microsoft.AspNetCore.RateLimiting;
 using PharmacyMS.Application.Features.Authentication.Commands.Login;
 using PharmacyMS.Application.Features.Authentication.Commands.Register;
 using PharmacyMS.Application.Features.Authentication.RateLimitPolicies;
+using PharmacyMS.Application.Features.Users.Queries.GetUsers;
 using PharmacyMS.Domain.Common.Extensions;
+using PharmacyMS.Domain.Common.Results;
 
 namespace PharmacyMS.Api.Controllers
 {
@@ -39,5 +41,31 @@ namespace PharmacyMS.Api.Controllers
 
             return StatusCode(StatusCodes.Status201Created, result);
         }
+
+        [HttpGet("GetUsers/{request.BranchId}")]
+        public async Task<IActionResult> GetUsers([FromQuery] GetUsersRequest request, CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(new GetUsersQuery(request), cancellationToken);
+
+            if (!result.IsSuccess)
+                return HandleFailure(result);
+
+            return Ok(result);
+        }
+
+
+
+
+        #region Private Methods
+        private IActionResult HandleFailure(ServiceOperationResult result)
+        {
+            var statusCode = result.Errors[0].Type.GetErrorCode();
+
+            if (statusCode == StatusCodes.Status204NoContent)
+                return NoContent();
+
+            return StatusCode(statusCode, result);
+        }
+        #endregion
     }
 }

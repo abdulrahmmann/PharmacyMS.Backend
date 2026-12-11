@@ -5,6 +5,7 @@ namespace PharmacyMS.Domain.Users.Errors
     public static class UserErrors
     {
         public static Error NotFound => Error.NotFound("User.NotFound", "User was not found.");
+        public static Error NoUsersFound => Error.NoContent("User.NoUsersFound", "No users found.");
         public static Error UserNameAlreadyExists => Error.Conflict("User.UserName.AlreadyExists", "Username is already taken.");
         public static Error EmailAlreadyExists => Error.Conflict("User.Email.AlreadyExists", "Email is already in use.");
         public static Error NationalIdAlreadyExists => Error.Conflict("User.NationalId.AlreadyExists", "National ID is already registered.");

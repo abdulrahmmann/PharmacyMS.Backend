@@ -44,6 +44,10 @@ namespace PharmacyMS.Domain.Common.Enums
 
         [ErrorCode(503)]
         [Description("The service is temporarily unavailable.")]
-        ServiceUnavailable = 9
+        ServiceUnavailable = 9,
+
+        [ErrorCode(204)]
+        [Description("The request succeeded but there is no content to return.")]
+        NoContent = 10
     }
 }

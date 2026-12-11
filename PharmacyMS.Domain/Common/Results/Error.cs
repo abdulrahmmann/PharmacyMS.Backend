@@ -36,5 +36,8 @@ namespace PharmacyMS.Domain.Common.Results
 
         public static Error ServiceUnavailable(string code, string? message = null) =>
             new(code, message ?? ErrorTypeEnum.ServiceUnavailable.GetEnumDescription(), ErrorTypeEnum.ServiceUnavailable);
+
+        public static Error NoContent(string code, string? message = null) =>
+            new(code, message ?? ErrorTypeEnum.NoContent.GetEnumDescription(), ErrorTypeEnum.NoContent);
     }
 }
