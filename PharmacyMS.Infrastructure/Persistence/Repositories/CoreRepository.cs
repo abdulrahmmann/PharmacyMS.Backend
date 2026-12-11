@@ -251,6 +251,11 @@ namespace PharmacyMS.Infrastructure.Persistence.Repositories
 
             options ??= new QueryOptions<TEntity>();
 
+            if (options.AsTracking)
+                query = query.AsTracking();
+            else
+                query = query.AsNoTracking();
+
             if (options.Predicate is not null)
                 query = query.Where(options.Predicate);
 

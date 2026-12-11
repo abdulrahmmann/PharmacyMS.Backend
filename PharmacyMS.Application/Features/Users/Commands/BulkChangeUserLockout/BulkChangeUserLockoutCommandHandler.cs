@@ -41,7 +41,7 @@ namespace PharmacyMS.Application.Features.Users.Commands.BulkChangeUserLockout
 
             var users = await userRepository.GetListAsync(
                 selector: u => new UserLockoutState(u.Id, u.LockoutEnabled && u.LockoutEnd != null && u.LockoutEnd > now),
-                options: new QueryOptions<User> { Predicate = u => userIds.Contains(u.Id) },
+                options: new QueryOptions<User> { AsTracking = true, Predicate = u => userIds.Contains(u.Id) },
                 cancellationToken: cancellationToken);
 
             var usersById = users.ToDictionary(u => u.Id);

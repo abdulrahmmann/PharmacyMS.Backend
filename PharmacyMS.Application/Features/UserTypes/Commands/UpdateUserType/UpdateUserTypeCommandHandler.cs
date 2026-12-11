@@ -46,7 +46,7 @@ namespace PharmacyMS.Application.Features.UserTypes.Commands.UpdateUserType
             }
 
             var userType = await userTypeRepository.GetSingleAsync(
-                new QueryOptions<UserType> { Predicate = t => t.Id == command.UserTypeId },
+                new QueryOptions<UserType> { AsTracking = true, Predicate = t => t.Id == command.UserTypeId },
                 cancellationToken);
 
             if (userType is null)
@@ -86,7 +86,7 @@ namespace PharmacyMS.Application.Features.UserTypes.Commands.UpdateUserType
         {
             var users = await userRepository.GetListAsync(
                 selector: u => new { u.Id, u.BranchId },
-                options: new QueryOptions<User> { Predicate = u => u.UserTypeId == userTypeId },
+                options: new QueryOptions<User> { AsTracking = true, Predicate = u => u.UserTypeId == userTypeId },
                 cancellationToken: cancellationToken);
 
             if (users.Count == 0)

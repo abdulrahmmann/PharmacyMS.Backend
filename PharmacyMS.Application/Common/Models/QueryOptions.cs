@@ -12,6 +12,6 @@ namespace PharmacyMS.Application.Common.Models
         public int? Skip { get; init; }
         public int? Take { get; init; }
         public bool IncludeSoftDeletion { get; init; }
-        public bool AsTracking { get; init; }
+        public bool AsTracking { get; init; } = false;
     }
 }

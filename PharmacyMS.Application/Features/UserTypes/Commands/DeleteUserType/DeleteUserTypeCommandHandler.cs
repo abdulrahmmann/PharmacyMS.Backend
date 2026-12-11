@@ -30,7 +30,7 @@ namespace PharmacyMS.Application.Features.UserTypes.Commands.DeleteUserType
             }
 
             var userType = await userTypeRepository.GetSingleAsync(
-                new QueryOptions<UserType> { Predicate = t => t.Id == command.UserTypeId },
+                new QueryOptions<UserType> { AsTracking = true, Predicate = t => t.Id == command.UserTypeId },
                 cancellationToken);
 
             if (userType is null)

@@ -45,6 +45,7 @@ namespace PharmacyMS.Application.Features.Users.Commands.BulkRestoreUsers
                 selector: u => new UserRestoreState(u.Id, u.BranchId, u.UserTypeId, u.SoftDeletedOn != null),
                 options: new QueryOptions<User>
                 {
+                    AsTracking = true,
                     IncludeSoftDeletion = true,
                     Predicate = u => userIds.Contains(u.Id)
                 },
@@ -56,13 +57,13 @@ namespace PharmacyMS.Application.Features.Users.Commands.BulkRestoreUsers
             var branchIds = deletedUsers.Select(u => u.BranchId).Distinct().ToList();
             var existingBranchIds = (await branchRepository.GetListAsync(
                 selector: b => b.Id,
-                options: new QueryOptions<Branch> { Predicate = b => branchIds.Contains(b.Id) },
+                options: new QueryOptions<Branch> { AsTracking = true, Predicate = b => branchIds.Contains(b.Id) },
                 cancellationToken: cancellationToken)).ToHashSet();
 
             var userTypeIds = deletedUsers.Select(u => u.UserTypeId).Distinct().ToList();
             var existingUserTypeIds = (await userTypeRepository.GetListAsync(
                 selector: t => t.Id,
-                options: new QueryOptions<UserType> { Predicate = t => userTypeIds.Contains(t.Id) },
+                options: new QueryOptions<UserType> { AsTracking = true, Predicate = t => userTypeIds.Contains(t.Id) },
                 cancellationToken: cancellationToken)).ToHashSet();
 
             var toRestore = new List<UserRestoreState>();

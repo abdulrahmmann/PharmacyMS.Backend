@@ -30,6 +30,7 @@ namespace PharmacyMS.Application.Features.UserTypes.Commands.RestoreUserType
             var userType = await userTypeRepository.GetSingleAsync(
                 new QueryOptions<UserType>
                 {
+                    AsTracking = true,
                     IncludeSoftDeletion = true,
                     Predicate = t => t.Id == command.UserTypeId && t.SoftDeletedOn != null
                 },

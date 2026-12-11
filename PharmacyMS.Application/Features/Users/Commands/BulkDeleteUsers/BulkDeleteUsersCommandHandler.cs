@@ -41,6 +41,7 @@ namespace PharmacyMS.Application.Features.Users.Commands.BulkDeleteUsers
                 selector: u => new UserDeletionState(u.Id, u.BranchId, u.SoftDeletedOn != null),
                 options: new QueryOptions<User>
                 {
+                    AsTracking = true,
                     IncludeSoftDeletion = true,
                     Predicate = u => userIds.Contains(u.Id)
                 },
