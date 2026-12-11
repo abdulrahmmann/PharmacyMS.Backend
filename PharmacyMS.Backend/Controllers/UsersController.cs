@@ -6,6 +6,7 @@ using PharmacyMS.Application.Features.Users.Commands.CreateUser;
 using PharmacyMS.Application.Features.Users.Commands.DeleteUser;
 using PharmacyMS.Application.Features.Users.Commands.UpdateUser;
 using PharmacyMS.Application.Features.Users.Queries.GetCurrentUser;
+using PharmacyMS.Application.Features.Users.Queries.GetDeletedUsers;
 using PharmacyMS.Application.Features.Users.Queries.GetUserById;
 using PharmacyMS.Application.Features.Users.Queries.GetUsers;
 using PharmacyMS.Application.Features.Users.Queries.GetUsersByBranch;
@@ -46,6 +47,17 @@ namespace PharmacyMS.Api.Controllers
         public async Task<IActionResult> GetUsersByBranch(int branchId, CancellationToken cancellationToken)
         {
             var result = await mediator.Send(new GetUsersByBranchQuery(branchId), cancellationToken);
+
+            if (!result.IsSuccess)
+                return HandleFailure(result);
+
+            return Ok(result);
+        }
+
+        [HttpGet("GetDeletedUsers")]
+        public async Task<IActionResult> GetDeletedUsers([FromQuery] GetDeletedUsersRequest request, CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(new GetDeletedUsersQuery(request), cancellationToken);
 
             if (!result.IsSuccess)
                 return HandleFailure(result);
