@@ -2,6 +2,7 @@ using Asp.Versioning;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PharmacyMS.Application.Features.Users.Commands.ChangeUserActivation;
 using PharmacyMS.Application.Features.Users.Commands.CreateUser;
 using PharmacyMS.Application.Features.Users.Commands.DeleteUser;
 using PharmacyMS.Application.Features.Users.Commands.RestoreUser;
@@ -114,6 +115,28 @@ namespace PharmacyMS.Api.Controllers
         public async Task<IActionResult> RestoreUser(int userId, CancellationToken cancellationToken)
         {
             var result = await mediator.Send(new RestoreUserCommand(userId), cancellationToken);
+
+            if (!result.IsSuccess)
+                return HandleFailure(result);
+
+            return Ok(result);
+        }
+
+        [HttpPut("ActivateUser/{userId:int}")]
+        public async Task<IActionResult> ActivateUser(int userId, CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(new ChangeUserActivationCommand(userId, Activate: true), cancellationToken);
+
+            if (!result.IsSuccess)
+                return HandleFailure(result);
+
+            return Ok(result);
+        }
+
+        [HttpPut("DeactivateUser/{userId:int}")]
+        public async Task<IActionResult> DeactivateUser(int userId, CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(new ChangeUserActivationCommand(userId, Activate: false), cancellationToken);
 
             if (!result.IsSuccess)
                 return HandleFailure(result);
