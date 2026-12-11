@@ -1,8 +1,8 @@
 using PharmacyMS.Domain.Users.Enums;
 
-namespace PharmacyMS.Application.Features.Users.Queries.GetUserById
+namespace PharmacyMS.Application.Features.Users.Common
 {
-    public sealed record GetUserByIdResponse(
+    public sealed record UserDetailsResponse(
         int Id,
         string FullName,
         string? UserName,

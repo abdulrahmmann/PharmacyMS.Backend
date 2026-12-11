@@ -2,6 +2,7 @@ using MapsterMapper;
 using Microsoft.Extensions.Logging;
 using PharmacyMS.Application.Common.Caching;
 using PharmacyMS.Application.Common.Messaging;
+using PharmacyMS.Application.Features.Users.Common;
 using PharmacyMS.Domain.Common.Results;
 using PharmacyMS.Domain.Users.Errors;
 
@@ -11,13 +12,13 @@ namespace PharmacyMS.Application.Features.Users.Queries.GetUserById
         IUserCacheService userCacheService,
         IMapper mapper,
         ILogger<GetUserByIdQueryHandler> logger
-        ) : IQueryHandler<GetUserByIdQuery, GetUserByIdResponse>
+        ) : IQueryHandler<GetUserByIdQuery, UserDetailsResponse>
     {
-        public async Task<ServiceOperationResult<GetUserByIdResponse>> Handle(GetUserByIdQuery query, CancellationToken cancellationToken)
+        public async Task<ServiceOperationResult<UserDetailsResponse>> Handle(GetUserByIdQuery query, CancellationToken cancellationToken)
         {
             logger.LogDebug("GetUserByIdQueryHandler is called with UserId: {UserId}", query.UserId);
 
-            var result = new ServiceOperationResult<GetUserByIdResponse>();
+            var result = new ServiceOperationResult<UserDetailsResponse>();
 
             if (query.UserId <= 0)
             {
@@ -37,7 +38,7 @@ namespace PharmacyMS.Application.Features.Users.Queries.GetUserById
 
             logger.LogInformation("User {UserId} returned successfully", query.UserId);
 
-            result.Result = mapper.Map<GetUserByIdResponse>(user);
+            result.Result = mapper.Map<UserDetailsResponse>(user);
             return result;
         }
     }
