@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PharmacyMS.Application.Features.Users.Queries.GetUserById;
 using PharmacyMS.Application.Features.Users.Queries.GetUsers;
+using PharmacyMS.Application.Features.Users.Queries.GetUsersByBranch;
 using PharmacyMS.Domain.Common.Extensions;
 using PharmacyMS.Domain.Common.Results;
 
@@ -30,6 +31,17 @@ namespace PharmacyMS.Api.Controllers
         public async Task<IActionResult> GetUserById(int id, CancellationToken cancellationToken)
         {
             var result = await mediator.Send(new GetUserByIdQuery(id), cancellationToken);
+
+            if (!result.IsSuccess)
+                return HandleFailure(result);
+
+            return Ok(result);
+        }
+
+        [HttpGet("GetUsersByBranch/{branchId:int}")]
+        public async Task<IActionResult> GetUsersByBranch(int branchId, CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(new GetUsersByBranchQuery(branchId), cancellationToken);
 
             if (!result.IsSuccess)
                 return HandleFailure(result);

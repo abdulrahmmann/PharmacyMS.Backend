@@ -15,15 +15,15 @@ namespace PharmacyMS.Application.Features.Users.Queries.GetUsers
         ICoreRepository<User> userRepository,
         IValidator<GetUsersRequest> validator,
         ILogger<GetUsersQueryHandler> logger
-        ) : IQueryHandler<GetUsersQuery, PagedResult<GetUsersResponse>>
+        ) : IQueryHandler<GetUsersQuery, PagedResult<GetUsersDto>>
     {
-        public async Task<ServiceOperationResult<PagedResult<GetUsersResponse>>> Handle(GetUsersQuery query, CancellationToken cancellationToken)
+        public async Task<ServiceOperationResult<PagedResult<GetUsersDto>>> Handle(GetUsersQuery query, CancellationToken cancellationToken)
         {
             logger.LogDebug("GetUsersQueryHandler is called with {@Request}", query.GetUsersRequest);
 
             var request = query.GetUsersRequest;
 
-            var result = new ServiceOperationResult<PagedResult<GetUsersResponse>>();
+            var result = new ServiceOperationResult<PagedResult<GetUsersDto>>();
 
             var validationResult = await validator.ValidateAsync(request, cancellationToken);
 
@@ -65,8 +65,8 @@ namespace PharmacyMS.Application.Features.Users.Queries.GetUsers
         }
 
         #region Private Methods
-        private static readonly Expression<Func<User, GetUsersResponse>> BuildUsersSelector =
-            user => new GetUsersResponse(
+        private static readonly Expression<Func<User, GetUsersDto>> BuildUsersSelector =
+            user => new GetUsersDto(
                 user.Id,
                 user.FullName,
                 user.Email,
