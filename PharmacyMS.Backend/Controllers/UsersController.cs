@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PharmacyMS.Application.Features.Users.Commands.CreateUser;
+using PharmacyMS.Application.Features.Users.Commands.UpdateUser;
 using PharmacyMS.Application.Features.Users.Queries.GetCurrentUser;
 using PharmacyMS.Application.Features.Users.Queries.GetUserById;
 using PharmacyMS.Application.Features.Users.Queries.GetUsers;
@@ -62,10 +63,21 @@ namespace PharmacyMS.Api.Controllers
             return Ok(result);
         }
 
-        [HttpPost("CreateUser/{branchId:int:min(1)}")]
+        [HttpPost("CreateUser/{branchId:int}")]
         public async Task<IActionResult> CreateUser(int branchId, [FromBody] CreateUserRequest request, CancellationToken cancellationToken)
         {
             var result = await mediator.Send(new CreateUserCommand(branchId, request), cancellationToken);
+
+            if (!result.IsSuccess)
+                return HandleFailure(result);
+
+            return Ok(result);
+        }
+
+        [HttpPut("UpdateUser/{userId:int}")]
+        public async Task<IActionResult> UpdateUser(int userId, [FromBody] UpdateUserRequest request, CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(new UpdateUserCommand(userId, request), cancellationToken);
 
             if (!result.IsSuccess)
                 return HandleFailure(result);
