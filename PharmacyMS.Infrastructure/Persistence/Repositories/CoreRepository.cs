@@ -119,8 +119,7 @@ namespace PharmacyMS.Infrastructure.Persistence.Repositories
             if (!typeof(IActivationEntity).IsAssignableFrom(typeof(TEntity)))
                 throw new InvalidOperationException($"{typeof(TEntity).Name} does not implement {nameof(IActivationEntity)}.");
 
-            if (ids.Count == 0)
-                return 0;
+            if (ids.Count == 0) return 0;
 
             var now = DateTimeOffset.UtcNow;
             DateTimeOffset? activationOn = activate ? now : null;
@@ -142,6 +141,33 @@ namespace PharmacyMS.Infrastructure.Persistence.Repositories
                 {
                     setters.SetProperty(e => EF.Property<DateTimeOffset?>(e, nameof(IModificationEntity.ModifiedOn)), now);
                     setters.SetProperty(e => EF.Property<string?>(e, nameof(IModificationEntity.ModifiedBy)), performedBy);
+                }
+            }, cancellationToken);
+        }
+
+        public async Task<int> BulkDeleteAsync(IReadOnlyCollection<int> ids, string? performedBy, CancellationToken cancellationToken = default)
+        {
+            if (!typeof(ISoftDeletionEntity).IsAssignableFrom(typeof(IEntity)))
+                throw new InvalidOperationException($"{typeof(TEntity).Name} does not implement {nameof(ISoftDeletionEntity)}.");
+
+            if (ids.Count == 0) return 0;
+
+            var now = DateTimeOffset.UtcNow;
+            var isActivationEntity = typeof(IActivationEntity).IsAssignableFrom(typeof(IEntity));
+
+            var query = _dbSet
+                .Where(e => ids.Contains(e.Id))
+                .Where(e => EF.Property<DateTimeOffset?>(e, nameof(ISoftDeletionEntity.SoftDeletedOn)) == null);
+
+            return await query.ExecuteUpdateAsync(setters =>
+            {
+                setters.SetProperty(e => EF.Property<DateTimeOffset?>(e, nameof(ISoftDeletionEntity.SoftDeletedOn)), now);
+                setters.SetProperty(e => EF.Property<string?>(e, nameof(ISoftDeletionEntity.SoftDeletedBy)), performedBy);
+
+                if (isActivationEntity)
+                {
+                    setters.SetProperty(e => EF.Property<DateTimeOffset?>(e, nameof(IActivationEntity.ActivationOn)), (DateTimeOffset?)null);
+                    setters.SetProperty(e => EF.Property<string?>(e, nameof(IActivationEntity.ActivationBy)), (string?)null);
                 }
             }, cancellationToken);
         }
