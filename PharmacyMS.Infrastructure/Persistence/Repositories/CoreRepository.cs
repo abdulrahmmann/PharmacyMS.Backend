@@ -145,7 +145,7 @@ namespace PharmacyMS.Infrastructure.Persistence.Repositories
             }, cancellationToken);
         }
 
-        public async Task<int> BulkDeleteAsync(IReadOnlyCollection<int> ids, string? performedBy, CancellationToken cancellationToken = default)
+        public async Task<int> BulkSoftDeleteAsync(IReadOnlyCollection<int> ids, string? performedBy, CancellationToken cancellationToken = default)
         {
             if (!typeof(ISoftDeletionEntity).IsAssignableFrom(typeof(IEntity)))
                 throw new InvalidOperationException($"{typeof(TEntity).Name} does not implement {nameof(ISoftDeletionEntity)}.");

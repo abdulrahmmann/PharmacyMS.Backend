@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PharmacyMS.Application.Features.Users.Commands.BulkChangeUserActivation;
+using PharmacyMS.Application.Features.Users.Commands.BulkDeleteUsers;
 using PharmacyMS.Application.Features.Users.Commands.ChangeUserActivation;
 using PharmacyMS.Application.Features.Users.Commands.ChangeUserLockout;
 using PharmacyMS.Application.Features.Users.Commands.CreateUser;
@@ -196,6 +197,17 @@ namespace PharmacyMS.Api.Controllers
         public async Task<IActionResult> BulkDeactivateUsers([FromBody] BulkUserIdsRequest request, CancellationToken cancellationToken)
         {
             var result = await mediator.Send(new BulkChangeUserActivationCommand(request, Activate: false), cancellationToken);
+
+            if (!result.IsSuccess)
+                return HandleFailure(result);
+
+            return Ok(result);
+        }
+
+        [HttpPost("BulkDeleteUsers")]
+        public async Task<IActionResult> BulkDeleteUsers([FromBody] BulkUserIdsRequest request, CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(new BulkDeleteUsersCommand(request), cancellationToken);
 
             if (!result.IsSuccess)
                 return HandleFailure(result);

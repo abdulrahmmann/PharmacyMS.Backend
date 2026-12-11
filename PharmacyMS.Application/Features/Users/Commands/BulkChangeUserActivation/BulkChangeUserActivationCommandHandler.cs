@@ -82,7 +82,7 @@ namespace PharmacyMS.Application.Features.Users.Commands.BulkChangeUserActivatio
 
                 result.AddSucceeded(idsToUpdate);
 
-                await InvalidateCacheAsync(toUpdate, cancellationToken);
+                await userCacheService.InvalidateUsersAsync(idsToUpdate, toUpdate.Select(u => u.BranchId), cancellationToken);
             }
 
             logger.LogInformation("Bulk {Action}: {Succeeded} of {Requested} users succeeded, {Failed} failed",
@@ -92,15 +92,6 @@ namespace PharmacyMS.Application.Features.Users.Commands.BulkChangeUserActivatio
         }
 
         #region Private Methods
-        private async Task InvalidateCacheAsync(IReadOnlyList<UserActivationState> users, CancellationToken cancellationToken)
-        {
-            foreach (var user in users)
-                await userCacheService.RemoveAsync(user.Id, cancellationToken);
-
-            foreach (var branchId in users.Select(u => u.BranchId).Distinct())
-                await userCacheService.RemoveByBranchAsync(branchId, cancellationToken);
-        }
-
         private sealed record UserActivationState(int Id, int BranchId, bool IsActive);
         #endregion
     }

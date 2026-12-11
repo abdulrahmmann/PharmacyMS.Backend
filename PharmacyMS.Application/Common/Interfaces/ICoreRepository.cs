@@ -55,7 +55,7 @@ namespace PharmacyMS.Application.Common.Interfaces
             string? performedBy,
             CancellationToken cancellationToken = default);
 
-        Task<int> BulkDeleteAsync(
+        Task<int> BulkSoftDeleteAsync(
             IReadOnlyCollection<int> ids,
             string? performedBy,
             CancellationToken cancellationToken = default);
