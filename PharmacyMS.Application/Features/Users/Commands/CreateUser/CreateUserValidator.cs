@@ -54,9 +54,6 @@ namespace PharmacyMS.Application.Features.Users.Commands.CreateUser
 
             RuleFor(x => x.UserTypeId)
                 .GreaterThan(0);
-
-            RuleFor(x => x.BranchId)
-                .GreaterThan(0);
         }
     }
 }

@@ -62,10 +62,10 @@ namespace PharmacyMS.Api.Controllers
             return Ok(result);
         }
 
-        [HttpPost("CreateUser/{request.BranchId}")]
-        public async Task<IActionResult> CreateUser([FromBody] CreateUserRequest request, CancellationToken cancellationToken)
+        [HttpPost("CreateUser/{branchId:int:min(1)}")]
+        public async Task<IActionResult> CreateUser(int branchId, [FromBody] CreateUserRequest request, CancellationToken cancellationToken)
         {
-            var result = await mediator.Send(new CreateUserCommand(request), cancellationToken);
+            var result = await mediator.Send(new CreateUserCommand(branchId, request), cancellationToken);
 
             if (!result.IsSuccess)
                 return HandleFailure(result);

@@ -26,7 +26,7 @@ namespace PharmacyMS.Application.Features.Users.Commands.CreateUser
         {
             var request = command.CreateUserRequest;
 
-            logger.LogDebug("CreateUserCommandHandler is called with Email: {Email}", request.Email);
+            logger.LogDebug("CreateUserCommandHandler is called with Email: {Email}, BranchId: {BranchId}", request.Email, command.BranchId);
 
             var result = new ServiceOperationResult<int>();
 
@@ -39,7 +39,7 @@ namespace PharmacyMS.Application.Features.Users.Commands.CreateUser
                 return result;
             }
 
-            var errors = await ValidateBusinessRulesAsync(request, cancellationToken);
+            var errors = await ValidateBusinessRulesAsync(command.BranchId, request, cancellationToken);
 
             if (errors.Count > 0)
             {
@@ -62,7 +62,7 @@ namespace PharmacyMS.Application.Features.Users.Commands.CreateUser
                 NationalId = request.NationalId,
                 Address = request.Address,
                 UserTypeId = request.UserTypeId,
-                BranchId = request.BranchId,
+                BranchId = command.BranchId,
                 ActivationOn = now
             };
 
@@ -85,7 +85,7 @@ namespace PharmacyMS.Application.Features.Users.Commands.CreateUser
         }
 
         #region Private Methods
-        private async Task<List<Error>> ValidateBusinessRulesAsync(CreateUserRequest request, CancellationToken cancellationToken)
+        private async Task<List<Error>> ValidateBusinessRulesAsync(int branchId, CreateUserRequest request, CancellationToken cancellationToken)
         {
             var errors = new List<Error>();
 
@@ -98,7 +98,7 @@ namespace PharmacyMS.Application.Features.Users.Commands.CreateUser
             if (!await userTypeRepository.AnyAsync(t => t.Id == request.UserTypeId, cancellationToken: cancellationToken))
                 errors.Add(UserErrors.UserTypeNotFound);
 
-            if (!await branchRepository.AnyAsync(b => b.Id == request.BranchId, cancellationToken: cancellationToken))
+            if (!await branchRepository.AnyAsync(b => b.Id == branchId, cancellationToken: cancellationToken))
                 errors.Add(UserErrors.BranchNotFound);
 
             return errors;
