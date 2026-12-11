@@ -2,12 +2,14 @@ using Asp.Versioning;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PharmacyMS.Application.Features.Users.Commands.BulkChangeUserActivation;
 using PharmacyMS.Application.Features.Users.Commands.ChangeUserActivation;
 using PharmacyMS.Application.Features.Users.Commands.ChangeUserLockout;
 using PharmacyMS.Application.Features.Users.Commands.CreateUser;
 using PharmacyMS.Application.Features.Users.Commands.DeleteUser;
 using PharmacyMS.Application.Features.Users.Commands.RestoreUser;
 using PharmacyMS.Application.Features.Users.Commands.UpdateUser;
+using PharmacyMS.Application.Features.Users.Common;
 using PharmacyMS.Application.Features.Users.Queries.GetCurrentUser;
 using PharmacyMS.Application.Features.Users.Queries.GetDeletedUsers;
 using PharmacyMS.Application.Features.Users.Queries.GetLockedUsers;
@@ -172,6 +174,28 @@ namespace PharmacyMS.Api.Controllers
         public async Task<IActionResult> UnlockUser(int userId, CancellationToken cancellationToken)
         {
             var result = await mediator.Send(new ChangeUserLockoutCommand(userId, Lock: false), cancellationToken);
+
+            if (!result.IsSuccess)
+                return HandleFailure(result);
+
+            return Ok(result);
+        }
+
+        [HttpPut("BulkActivateUsers")]
+        public async Task<IActionResult> BulkActivateUsers([FromBody] BulkUserIdsRequest request, CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(new BulkChangeUserActivationCommand(request, Activate: true), cancellationToken);
+
+            if (!result.IsSuccess)
+                return HandleFailure(result);
+
+            return Ok(result);
+        }
+
+        [HttpPut("BulkDeactivateUsers")]
+        public async Task<IActionResult> BulkDeactivateUsers([FromBody] BulkUserIdsRequest request, CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(new BulkChangeUserActivationCommand(request, Activate: false), cancellationToken);
 
             if (!result.IsSuccess)
                 return HandleFailure(result);
