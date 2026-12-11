@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PharmacyMS.Application.Features.Users.Commands.ChangeUserActivation;
+using PharmacyMS.Application.Features.Users.Commands.ChangeUserLockout;
 using PharmacyMS.Application.Features.Users.Commands.CreateUser;
 using PharmacyMS.Application.Features.Users.Commands.DeleteUser;
 using PharmacyMS.Application.Features.Users.Commands.RestoreUser;
@@ -137,6 +138,28 @@ namespace PharmacyMS.Api.Controllers
         public async Task<IActionResult> DeactivateUser(int userId, CancellationToken cancellationToken)
         {
             var result = await mediator.Send(new ChangeUserActivationCommand(userId, Activate: false), cancellationToken);
+
+            if (!result.IsSuccess)
+                return HandleFailure(result);
+
+            return Ok(result);
+        }
+
+        [HttpPut("LockUser/{userId:int}")]
+        public async Task<IActionResult> LockUser(int userId, CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(new ChangeUserLockoutCommand(userId, Lock: true), cancellationToken);
+
+            if (!result.IsSuccess)
+                return HandleFailure(result);
+
+            return Ok(result);
+        }
+
+        [HttpPut("UnlockUser/{userId:int}")]
+        public async Task<IActionResult> UnlockUser(int userId, CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(new ChangeUserLockoutCommand(userId, Lock: false), cancellationToken);
 
             if (!result.IsSuccess)
                 return HandleFailure(result);

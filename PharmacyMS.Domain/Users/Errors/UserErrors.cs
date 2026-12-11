@@ -14,6 +14,9 @@ namespace PharmacyMS.Domain.Users.Errors
         public static Error AlreadyActive => Error.Conflict("User.AlreadyActive", "User is already active.");
         public static Error AlreadyInactive => Error.Conflict("User.AlreadyInactive", "User is already inactive.");
         public static Error CannotDeactivateSelf => Error.BusinessRule("User.CannotDeactivateSelf", "You cannot deactivate your own account.");
+        public static Error AlreadyLocked => Error.Conflict("User.AlreadyLocked", "User is already locked.");
+        public static Error NotLocked => Error.Conflict("User.NotLocked", "User is not locked.");
+        public static Error CannotLockSelf => Error.BusinessRule("User.CannotLockSelf", "You cannot lock your own account.");
         public static Error CannotDeleteSelf => Error.BusinessRule("User.CannotDeleteSelf", "You cannot delete your own account.");
         public static Error Unauthenticated => Error.Unauthorized("User.Unauthenticated", "User is not authenticated.");
         public static Error InvalidCredentials => Error.Unauthorized("User.InvalidCredentials", "Invalid email or password.");
