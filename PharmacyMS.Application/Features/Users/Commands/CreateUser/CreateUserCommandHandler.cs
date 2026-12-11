@@ -2,6 +2,7 @@ using FluentValidation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using PharmacyMS.Application.Common.Caching;
 using PharmacyMS.Application.Common.Interfaces;
 using PharmacyMS.Application.Common.Messaging;
 using PharmacyMS.Domain.Branches;
@@ -10,28 +11,30 @@ using PharmacyMS.Domain.Users;
 using PharmacyMS.Domain.Users.Entities;
 using PharmacyMS.Domain.Users.Errors;
 
-namespace PharmacyMS.Application.Features.Authentication.Commands.Register
+namespace PharmacyMS.Application.Features.Users.Commands.CreateUser
 {
-    public sealed class RegisterCommandHandler(
+    public sealed class CreateUserCommandHandler(
         UserManager<User> userManager,
         ICoreRepository<UserType> userTypeRepository,
         ICoreRepository<Branch> branchRepository,
-        IValidator<RegisterRequest> validator,
-        ILogger<RegisterCommandHandler> logger
-        ) : ICommandHandler<RegisterCommand, int>
+        IUserCacheService userCacheService,
+        IValidator<CreateUserRequest> validator,
+        ILogger<CreateUserCommandHandler> logger
+        ) : ICommandHandler<CreateUserCommand, int>
     {
-        public async Task<ServiceOperationResult<int>> Handle(RegisterCommand command, CancellationToken cancellationToken)
+        public async Task<ServiceOperationResult<int>> Handle(CreateUserCommand command, CancellationToken cancellationToken)
         {
-            logger.LogDebug("Register Command Handler is called with parameter email: {Email}", command.RegisterRequest.Email);
+            var request = command.CreateUserRequest;
+
+            logger.LogDebug("CreateUserCommandHandler is called with Email: {Email}", request.Email);
 
             var result = new ServiceOperationResult<int>();
-
-            var request = command.RegisterRequest;
 
             var validationResult = await validator.ValidateAsync(request, cancellationToken);
 
             if (!validationResult.IsValid)
             {
+                logger.LogWarning("CreateUser validation failed for {Email}: {Errors}", request.Email, string.Join(", ", validationResult.Errors.Select(e => e.ErrorMessage)));
                 result.AddErrors(validationResult.Errors.Select(e => Error.Validation($"User.{e.PropertyName}", e.ErrorMessage)));
                 return result;
             }
@@ -40,17 +43,8 @@ namespace PharmacyMS.Application.Features.Authentication.Commands.Register
 
             if (errors.Count > 0)
             {
-                logger.LogWarning("Register failed for {Email}: {ErrorCodes}", request.Email, string.Join(", ", errors.Select(e => e.Code)));
+                logger.LogWarning("CreateUser failed for {Email}: {ErrorCodes}", request.Email, string.Join(", ", errors.Select(e => e.Code)));
                 result.AddErrors(errors);
-                return result;
-            }
-
-            var existingUser = await userManager.FindByEmailAsync(request.Email);
-
-            if (existingUser is not null)
-            {
-                logger.LogWarning("Register failed for {Email}: Email already exists", request.Email);
-                result.AddError(UserErrors.EmailAlreadyExists);
                 return result;
             }
 
@@ -64,7 +58,7 @@ namespace PharmacyMS.Application.Features.Authentication.Commands.Register
                 FullName = request.FullName,
                 Gender = request.Gender,
                 DateOfBirth = request.DateOfBirth,
-                HireDate = DateOnly.FromDateTime(now.UtcDateTime),
+                HireDate = request.HireDate ?? DateOnly.FromDateTime(now.UtcDateTime),
                 NationalId = request.NationalId,
                 Address = request.Address,
                 UserTypeId = request.UserTypeId,
@@ -81,14 +75,17 @@ namespace PharmacyMS.Application.Features.Authentication.Commands.Register
                 return result;
             }
 
-            logger.LogInformation("User {UserId} registered with type {UserTypeId}", user.Id, user.UserTypeId);
+            await userCacheService.RemoveByBranchAsync(user.BranchId, cancellationToken);
+            await userCacheService.RemoveAllAsync(cancellationToken);
+
+            logger.LogInformation("User {UserId} created in branch {BranchId} with type {UserTypeId}", user.Id, user.BranchId, user.UserTypeId);
 
             result.Result = user.Id;
             return result;
         }
 
         #region Private Methods
-        private async Task<List<Error>> ValidateBusinessRulesAsync(RegisterRequest request, CancellationToken cancellationToken)
+        private async Task<List<Error>> ValidateBusinessRulesAsync(CreateUserRequest request, CancellationToken cancellationToken)
         {
             var errors = new List<Error>();
 

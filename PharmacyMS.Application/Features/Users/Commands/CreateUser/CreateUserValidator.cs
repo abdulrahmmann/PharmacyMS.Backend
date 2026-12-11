@@ -1,10 +1,10 @@
 using FluentValidation;
 
-namespace PharmacyMS.Application.Features.Authentication.Commands.Register
+namespace PharmacyMS.Application.Features.Users.Commands.CreateUser
 {
-    public sealed class RegisterValidator : AbstractValidator<RegisterRequest>
+    public sealed class CreateUserValidator : AbstractValidator<CreateUserRequest>
     {
-        public RegisterValidator()
+        public CreateUserValidator()
         {
             RuleFor(x => x.FullName)
                 .NotEmpty()
@@ -32,6 +32,11 @@ namespace PharmacyMS.Application.Features.Authentication.Commands.Register
                 .LessThan(DateOnly.FromDateTime(DateTime.UtcNow.AddYears(-18)))
                 .WithMessage("Employee must be at least 18 years old.")
                 .When(x => x.DateOfBirth.HasValue);
+
+            RuleFor(x => x.HireDate)
+                .LessThanOrEqualTo(DateOnly.FromDateTime(DateTime.UtcNow))
+                .WithMessage("Hire date cannot be in the future.")
+                .When(x => x.HireDate.HasValue);
 
             RuleFor(x => x.NationalId)
                 .NotEmpty()

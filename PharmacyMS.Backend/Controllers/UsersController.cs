@@ -2,6 +2,7 @@ using Asp.Versioning;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PharmacyMS.Application.Features.Users.Commands.CreateUser;
 using PharmacyMS.Application.Features.Users.Queries.GetCurrentUser;
 using PharmacyMS.Application.Features.Users.Queries.GetUserById;
 using PharmacyMS.Application.Features.Users.Queries.GetUsers;
@@ -54,6 +55,17 @@ namespace PharmacyMS.Api.Controllers
         public async Task<IActionResult> GetCurrentUser(CancellationToken cancellationToken)
         {
             var result = await mediator.Send(new GetCurrentUserQuery(), cancellationToken);
+
+            if (!result.IsSuccess)
+                return HandleFailure(result);
+
+            return Ok(result);
+        }
+
+        [HttpPost("CreateUser/{request.BranchId}")]
+        public async Task<IActionResult> CreateUser([FromBody] CreateUserRequest request, CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(new CreateUserCommand(request), cancellationToken);
 
             if (!result.IsSuccess)
                 return HandleFailure(result);
