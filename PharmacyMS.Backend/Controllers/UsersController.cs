@@ -10,6 +10,7 @@ using PharmacyMS.Application.Features.Users.Commands.RestoreUser;
 using PharmacyMS.Application.Features.Users.Commands.UpdateUser;
 using PharmacyMS.Application.Features.Users.Queries.GetCurrentUser;
 using PharmacyMS.Application.Features.Users.Queries.GetDeletedUsers;
+using PharmacyMS.Application.Features.Users.Queries.GetLockedUsers;
 using PharmacyMS.Application.Features.Users.Queries.GetUserById;
 using PharmacyMS.Application.Features.Users.Queries.GetUsers;
 using PharmacyMS.Application.Features.Users.Queries.GetUsersByBranch;
@@ -61,6 +62,17 @@ namespace PharmacyMS.Api.Controllers
         public async Task<IActionResult> GetDeletedUsers([FromQuery] GetDeletedUsersRequest request, CancellationToken cancellationToken)
         {
             var result = await mediator.Send(new GetDeletedUsersQuery(request), cancellationToken);
+
+            if (!result.IsSuccess)
+                return HandleFailure(result);
+
+            return Ok(result);
+        }
+
+        [HttpGet("GetLockedUsers")]
+        public async Task<IActionResult> GetLockedUsers([FromQuery] GetLockedUsersRequest request, CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(new GetLockedUsersQuery(request), cancellationToken);
 
             if (!result.IsSuccess)
                 return HandleFailure(result);
