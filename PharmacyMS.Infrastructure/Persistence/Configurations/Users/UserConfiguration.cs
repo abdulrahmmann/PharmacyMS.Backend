@@ -16,7 +16,7 @@ namespace PharmacyMS.Infrastructure.Persistence.Configurations.Users
 
             builder.ComplexProperty(u => u.Address, ValueObjectConfiguration.ConfigureAddress);
 
-            builder.HasIndex(u => u.NationalId).IsUnique();
+            builder.HasIndex(u => u.NationalId).IsUnique().HasFilter("[SoftDeletedOn] IS NULL");
 
             builder.HasOne(u => u.UserType)
                 .WithMany(t => t.Users)

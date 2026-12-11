@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PharmacyMS.Application.Features.Users.Commands.CreateUser;
+using PharmacyMS.Application.Features.Users.Commands.DeleteUser;
 using PharmacyMS.Application.Features.Users.Commands.UpdateUser;
 using PharmacyMS.Application.Features.Users.Queries.GetCurrentUser;
 using PharmacyMS.Application.Features.Users.Queries.GetUserById;
@@ -78,6 +79,17 @@ namespace PharmacyMS.Api.Controllers
         public async Task<IActionResult> UpdateUser(int userId, [FromBody] UpdateUserRequest request, CancellationToken cancellationToken)
         {
             var result = await mediator.Send(new UpdateUserCommand(userId, request), cancellationToken);
+
+            if (!result.IsSuccess)
+                return HandleFailure(result);
+
+            return Ok(result);
+        }
+
+        [HttpDelete("DeleteUser/{userId:int}")]
+        public async Task<IActionResult> DeleteUser(int userId, CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(new DeleteUserCommand(userId), cancellationToken);
 
             if (!result.IsSuccess)
                 return HandleFailure(result);

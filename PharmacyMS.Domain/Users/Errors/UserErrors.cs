@@ -11,6 +11,7 @@ namespace PharmacyMS.Domain.Users.Errors
         public static Error NationalIdAlreadyExists => Error.Conflict("User.NationalId.AlreadyExists", "National ID is already registered.");
         public static Error UserTypeNotFound => Error.NotFound("User.UserType.NotFound", "User type was not found.");
         public static Error BranchNotFound => Error.NotFound("User.Branch.NotFound", "Branch was not found.");
+        public static Error CannotDeleteSelf => Error.BusinessRule("User.CannotDeleteSelf", "You cannot delete your own account.");
         public static Error Unauthenticated => Error.Unauthorized("User.Unauthenticated", "User is not authenticated.");
         public static Error InvalidCredentials => Error.Unauthorized("User.InvalidCredentials", "Invalid email or password.");
         public static Error Inactive => Error.Forbidden("User.Inactive", "Account is not active.");
