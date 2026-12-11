@@ -172,6 +172,35 @@ namespace PharmacyMS.Infrastructure.Persistence.Repositories
             }, cancellationToken);
         }
 
+        public async Task<int> BulkRestoreAsync(IReadOnlyCollection<int> ids, string? performedBy, CancellationToken cancellationToken = default)
+        {
+            if (!typeof(ISoftDeletionEntity).IsAssignableFrom(typeof(TEntity)))
+                throw new InvalidOperationException($"{typeof(TEntity).Name} does not implement {nameof(ISoftDeletionEntity)}.");
+
+            if (ids.Count == 0)
+                return 0;
+
+            var now = DateTimeOffset.UtcNow;
+            var isModificationEntity = typeof(IModificationEntity).IsAssignableFrom(typeof(TEntity));
+
+            var query = _dbSet
+                .IgnoreQueryFilters()
+                .Where(e => ids.Contains(e.Id))
+                .Where(e => EF.Property<DateTimeOffset?>(e, nameof(ISoftDeletionEntity.SoftDeletedOn)) != null);
+
+            return await query.ExecuteUpdateAsync(setters =>
+            {
+                setters.SetProperty(e => EF.Property<DateTimeOffset?>(e, nameof(ISoftDeletionEntity.SoftDeletedOn)), (DateTimeOffset?)null);
+                setters.SetProperty(e => EF.Property<string?>(e, nameof(ISoftDeletionEntity.SoftDeletedBy)), (string?)null);
+
+                if (isModificationEntity)
+                {
+                    setters.SetProperty(e => EF.Property<DateTimeOffset?>(e, nameof(IModificationEntity.ModifiedOn)), now);
+                    setters.SetProperty(e => EF.Property<string?>(e, nameof(IModificationEntity.ModifiedBy)), performedBy);
+                }
+            }, cancellationToken);
+        }
+
         #region Private Methods
         private IQueryable<TEntity> BuildQuery(QueryOptions<TEntity>? options = null)
         {

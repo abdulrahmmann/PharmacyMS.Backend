@@ -59,5 +59,10 @@ namespace PharmacyMS.Application.Common.Interfaces
             IReadOnlyCollection<int> ids,
             string? performedBy,
             CancellationToken cancellationToken = default);
+
+        Task<int> BulkRestoreAsync(
+            IReadOnlyCollection<int> ids,
+            string? performedBy,
+            CancellationToken cancellationToken = default);
     }
 }
