@@ -24,7 +24,7 @@ namespace PharmacyMS.Infrastructure.Caching.Medicines
         {
             try
             {
-                logger.LogInformation($"Start loading medicines from cache");
+                logger.LogInformation("Start loading medicines from cache");
 
                 var cacheData = await distributedCache.GetAsync(MedicineCacheKeys.AllMedicinesKey, cancellationToken);
 
@@ -64,11 +64,11 @@ namespace PharmacyMS.Infrastructure.Caching.Medicines
         {
             try
             {
-                logger.LogInformation($"Start loading medicine by id: {MedicineId} from cache");
+                logger.LogInformation("Start loading medicine by id: {MedicineId} from cache", MedicineId);
 
                 if (MedicineId <= 0)
                 {
-                    logger.LogWarning($"Invalid medicine id: {MedicineId}");
+                    logger.LogWarning("Invalid medicine id: {MedicineId}", MedicineId);
                     return null;
                 }
 
@@ -76,11 +76,11 @@ namespace PharmacyMS.Infrastructure.Caching.Medicines
 
                 if (cacheData is not null)
                 {
-                    logger.LogInformation($"Medicine by id: {MedicineId} loaded from cache");
+                    logger.LogInformation("Medicine by id: {MedicineId} loaded from cache", MedicineId);
                     return MessagePackSerializer.Deserialize<MedicineResponse>(cacheData);
                 }
 
-                logger.LogInformation($"Medicine by id: {MedicineId} not found in cache");
+                logger.LogInformation("Medicine by id: {MedicineId} not found in cache", MedicineId);
 
             }
             catch (Exception ex)
@@ -98,17 +98,17 @@ namespace PharmacyMS.Infrastructure.Caching.Medicines
                 cancellationToken: cancellationToken
              );
 
-            logger.LogInformation($"Medicine by id: {MedicineId} loaded from database");
+            logger.LogInformation("Medicine by id: {MedicineId} loaded from database", MedicineId);
 
             if (medicine is null)
             {
-                logger.LogInformation($"Medicine by id: {MedicineId} is null");
+                logger.LogInformation("Medicine by id: {MedicineId} is null", MedicineId);
                 return null;
             }
 
             await SetAsync(medicine, cancellationToken);
 
-            logger.LogInformation($"Medicine by id: {MedicineId} saved to cache");
+            logger.LogInformation("Medicine by id: {MedicineId} saved to cache", MedicineId);
 
             return medicine;
         }
@@ -117,11 +117,11 @@ namespace PharmacyMS.Infrastructure.Caching.Medicines
         {
             try
             {
-                logger.LogInformation($"Start saving medicine to cache: {medicine.Id}");
+                logger.LogInformation("Start saving medicine to cache: {MedicineId}", medicine.Id);
 
                 if (medicine is null)
                 {
-                    logger.LogWarning($"Medicine is null, cannot save to cache");
+                    logger.LogWarning("Medicine is null, cannot save to cache");
                     return;
                 }
 
@@ -133,11 +133,11 @@ namespace PharmacyMS.Infrastructure.Caching.Medicines
                     options: CacheOptions,
                     token: cancellationToken);
 
-                logger.LogInformation($"Medicine saved to cache: {medicine.Id}");
+                logger.LogInformation("Medicine saved to cache: {MedicineId}", medicine.Id);
             }
             catch (Exception ex)
             {
-                logger.LogWarning(ex, $"Failed to save medicine {medicine.Id} to cache");
+                logger.LogWarning(ex, "Failed to save medicine {MedicineId} to cache", medicine.Id);
             }
         }
 
@@ -145,11 +145,11 @@ namespace PharmacyMS.Infrastructure.Caching.Medicines
         {
             try
             {
-                logger.LogInformation($"Start saving medicines to cache");
+                logger.LogInformation("Start saving medicines to cache");
 
                 if (medicines.Count <= 0)
                 {
-                    logger.LogWarning($"Medicines is empty, cannot save to cache");
+                    logger.LogWarning("Medicines is empty, cannot save to cache");
                     return;
                 }
 
@@ -161,7 +161,7 @@ namespace PharmacyMS.Infrastructure.Caching.Medicines
                     options: CacheOptions,
                     token: cancellationToken);
 
-                logger.LogInformation($"Medicines saved to cache");
+                logger.LogInformation("Medicines saved to cache");
             }
             catch (Exception ex)
             {
@@ -173,11 +173,11 @@ namespace PharmacyMS.Infrastructure.Caching.Medicines
         {
             try
             {
-                logger.LogInformation($"Start removing medicine id: {medicineId} from cache");
+                logger.LogInformation("Start removing medicine id: {MedicineId} from cache", medicineId);
 
                 if (medicineId <= 0)
                 {
-                    logger.LogWarning($"Invalid medicine id: {medicineId}");
+                    logger.LogWarning("Invalid medicine id: {MedicineId}", medicineId);
                     return;
                 }
 
@@ -186,11 +186,11 @@ namespace PharmacyMS.Infrastructure.Caching.Medicines
                     token: cancellationToken
                  );
 
-                logger.LogInformation($"Medicine by id: {medicineId} removed from cache");
+                logger.LogInformation("Medicine by id: {MedicineId} removed from cache", medicineId);
             }
             catch (Exception ex)
             {
-                logger.LogWarning(ex, $"Failed to remove medicine id: {medicineId} from cache");
+                logger.LogWarning(ex, "Failed to remove medicine id: {MedicineId} from cache", medicineId);
             }
         }
 
@@ -198,18 +198,18 @@ namespace PharmacyMS.Infrastructure.Caching.Medicines
         {
             try
             {
-                logger.LogInformation($"Start removing all medicines from cache");
+                logger.LogInformation("Start removing all medicines from cache");
 
                 await distributedCache.RemoveAsync(
                     key: MedicineCacheKeys.AllMedicinesKey,
                     token: cancellationToken
                  );
 
-                logger.LogInformation($"All medicines removed from cache");
+                logger.LogInformation("All medicines removed from cache");
             }
             catch (Exception ex)
             {
-                logger.LogWarning(ex, $"Failed to remove medicines from cache");
+                logger.LogWarning(ex, "Failed to remove medicines from cache");
             }
         }
 

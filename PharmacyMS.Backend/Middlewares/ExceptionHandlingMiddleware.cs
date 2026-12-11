@@ -23,11 +23,11 @@
             }
             catch (Exception e)
             {
-                _logger.LogError($"{e.GetType().ToString()}: {e.Message}");
+                _logger.LogError("{ExceptionType}: {Message}", e.GetType().ToString(), e.Message);
 
                 if (e.InnerException is not null)
                 {
-                    _logger.LogError($"{e.InnerException.GetType().ToString()}: {e.InnerException.Message}");
+                    _logger.LogError("{ExceptionType}: {Message}", e.InnerException.GetType().ToString(), e.InnerException.Message);
                 }
 
                 httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;

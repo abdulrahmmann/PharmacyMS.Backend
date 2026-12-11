@@ -25,21 +25,21 @@ namespace PharmacyMS.Infrastructure.Caching.Users
         {
             try
             {
-                logger.LogInformation($"Start loading users from cache");
+                logger.LogInformation("Start loading users from cache");
 
                 var cacheData = await distributedCache.GetAsync(UserCacheKeys.AllUsersKey, cancellationToken);
 
                 if (cacheData is not null)
                 {
-                    logger.LogInformation($"Users loaded successfully from cache");
+                    logger.LogInformation("Users loaded successfully from cache");
                     return MessagePackSerializer.Deserialize<List<UserResponse>>(cacheData);
                 }
 
-                logger.LogInformation($"Users not found in cache");
+                logger.LogInformation("Users not found in cache");
             }
             catch (Exception ex)
             {
-                logger.LogWarning(ex, $"Failed to read users from cache");
+                logger.LogWarning(ex, "Failed to read users from cache");
             }
 
             var users = await userRepository.GetListAsync(
@@ -48,11 +48,11 @@ namespace PharmacyMS.Infrastructure.Caching.Users
                 cancellationToken: cancellationToken
             );
 
-            logger.LogInformation($"Users loaded from database");
+            logger.LogInformation("Users loaded from database");
 
             if (users.Count <= 0)
             {
-                logger.LogInformation($"Users are empty");
+                logger.LogInformation("Users are empty");
                 return [];
             }
 
@@ -65,27 +65,27 @@ namespace PharmacyMS.Infrastructure.Caching.Users
         {
             if (UserId <= 0)
             {
-                logger.LogWarning($"Invalid user id: {UserId}");
+                logger.LogWarning("Invalid user id: {UserId}", UserId);
                 return null;
             }
 
             try
             {
-                logger.LogInformation($"Start loading user by id: {UserId} from cache");
+                logger.LogInformation("Start loading user by id: {UserId} from cache", UserId);
 
                 var cacheData = await distributedCache.GetAsync(UserCacheKeys.UserByIdKey(UserId), cancellationToken);
 
                 if (cacheData is not null)
                 {
-                    logger.LogInformation($"User by id: {UserId} loaded from cache");
+                    logger.LogInformation("User by id: {UserId} loaded from cache", UserId);
                     return MessagePackSerializer.Deserialize<UserResponse>(cacheData);
                 }
 
-                logger.LogInformation($"User by id: {UserId} not found in cache");
+                logger.LogInformation("User by id: {UserId} not found in cache", UserId);
             }
             catch (Exception ex)
             {
-                logger.LogWarning(ex, $"Failed to read user by id: {UserId} from cache");
+                logger.LogWarning(ex, "Failed to read user by id: {UserId} from cache", UserId);
             }
 
             var user = await userRepository.GetSingleAsync(
@@ -98,11 +98,11 @@ namespace PharmacyMS.Infrastructure.Caching.Users
                 cancellationToken: cancellationToken
             );
 
-            logger.LogInformation($"User by id: {UserId} loaded from database");
+            logger.LogInformation("User by id: {UserId} loaded from database", UserId);
 
             if (user is null)
             {
-                logger.LogInformation($"User by id: {UserId} not found in database");
+                logger.LogInformation("User by id: {UserId} not found in database", UserId);
                 return null;
             }
 
@@ -115,27 +115,27 @@ namespace PharmacyMS.Infrastructure.Caching.Users
         {
             if (branchId <= 0)
             {
-                logger.LogWarning($"Invalid branchId: {branchId}");
+                logger.LogWarning("Invalid branchId: {BranchId}", branchId);
                 return [];
             }
 
             try
             {
-                logger.LogInformation($"Start loading users by branchId: {branchId} from cache");
+                logger.LogInformation("Start loading users by branchId: {BranchId} from cache", branchId);
 
                 var cacheData = await distributedCache.GetAsync(UserCacheKeys.UsersByBranchIdKey(branchId), cancellationToken);
 
                 if (cacheData is not null)
                 {
-                    logger.LogInformation($"Users by branchId: {branchId} loaded from cache");
+                    logger.LogInformation("Users by branchId: {BranchId} loaded from cache", branchId);
                     return MessagePackSerializer.Deserialize<List<UserResponse>>(cacheData);
                 }
 
-                logger.LogInformation($"Users by branchId: {branchId} not found in cache");
+                logger.LogInformation("Users by branchId: {BranchId} not found in cache", branchId);
             }
             catch (Exception ex)
             {
-                logger.LogWarning(ex, $"Failed to read users by branchId: {branchId} from cache");
+                logger.LogWarning(ex, "Failed to read users by branchId: {BranchId} from cache", branchId);
             }
 
             var users = await userRepository.GetListAsync(
@@ -148,7 +148,7 @@ namespace PharmacyMS.Infrastructure.Caching.Users
                 cancellationToken: cancellationToken
             );
 
-            logger.LogInformation($"Users by branchId: {branchId} loaded from database");
+            logger.LogInformation("Users by branchId: {BranchId} loaded from database", branchId);
 
             if (users.Count <= 0)
             {
@@ -158,7 +158,7 @@ namespace PharmacyMS.Infrastructure.Caching.Users
 
             await SetByBranchAsync(branchId, users, cancellationToken);
 
-            logger.LogInformation($"users by branch id: {branchId} are saved successfully to cache");
+            logger.LogInformation("users by branch id: {BranchId} are saved successfully to cache", branchId);
 
             return users;
         }
@@ -169,7 +169,7 @@ namespace PharmacyMS.Infrastructure.Caching.Users
             {
                 if (users.Count == 0)
                 {
-                    logger.LogWarning($"Users list is empty, nothing to cache");
+                    logger.LogWarning("Users list is empty, nothing to cache");
                     return;
                 }
 
@@ -179,11 +179,11 @@ namespace PharmacyMS.Infrastructure.Caching.Users
                     options: options,
                     token: cancellationToken);
 
-                logger.LogInformation($"Users saved to cache");
+                logger.LogInformation("Users saved to cache");
             }
             catch (Exception ex)
             {
-                logger.LogWarning(ex, $"Failed to save users to cache");
+                logger.LogWarning(ex, "Failed to save users to cache");
             }
         }
 
@@ -197,11 +197,11 @@ namespace PharmacyMS.Infrastructure.Caching.Users
                     options: options,
                     token: cancellationToken);
 
-                logger.LogInformation($"User by id: {user.Id} saved to cache");
+                logger.LogInformation("User by id: {UserId} saved to cache", user.Id);
             }
             catch (Exception ex)
             {
-                logger.LogWarning(ex, $"Failed to save user by id: {user.Id} to cache");
+                logger.LogWarning(ex, "Failed to save user by id: {UserId} to cache", user.Id);
             }
         }
 
@@ -211,7 +211,7 @@ namespace PharmacyMS.Infrastructure.Caching.Users
             {
                 if (users.Count == 0)
                 {
-                    logger.LogWarning($"No users for branchId: {branchId}, nothing to cache");
+                    logger.LogWarning("No users for branchId: {BranchId}, nothing to cache", branchId);
                     return;
                 }
 
@@ -221,11 +221,11 @@ namespace PharmacyMS.Infrastructure.Caching.Users
                     options: options,
                     token: cancellationToken);
 
-                logger.LogInformation($"Users by branchId: {branchId} saved to cache");
+                logger.LogInformation("Users by branchId: {BranchId} saved to cache", branchId);
             }
             catch (Exception ex)
             {
-                logger.LogWarning(ex, $"Failed to save users by branchId: {branchId} to cache");
+                logger.LogWarning(ex, "Failed to save users by branchId: {BranchId} to cache", branchId);
             }
         }
 
@@ -234,11 +234,11 @@ namespace PharmacyMS.Infrastructure.Caching.Users
             try
             {
                 await distributedCache.RemoveAsync(UserCacheKeys.UserByIdKey(userId), cancellationToken);
-                logger.LogInformation($"User by id: {userId} removed from cache");
+                logger.LogInformation("User by id: {UserId} removed from cache", userId);
             }
             catch (Exception ex)
             {
-                logger.LogWarning(ex, $"Failed to remove user by id: {userId} from cache");
+                logger.LogWarning(ex, "Failed to remove user by id: {UserId} from cache", userId);
             }
         }
 
@@ -247,11 +247,11 @@ namespace PharmacyMS.Infrastructure.Caching.Users
             try
             {
                 await distributedCache.RemoveAsync(UserCacheKeys.AllUsersKey, cancellationToken);
-                logger.LogInformation($"All users removed from cache");
+                logger.LogInformation("All users removed from cache");
             }
             catch (Exception ex)
             {
-                logger.LogWarning(ex, $"Failed to remove all users from cache");
+                logger.LogWarning(ex, "Failed to remove all users from cache");
             }
         }
 
@@ -260,11 +260,11 @@ namespace PharmacyMS.Infrastructure.Caching.Users
             try
             {
                 await distributedCache.RemoveAsync(UserCacheKeys.UsersByBranchIdKey(branchId), cancellationToken);
-                logger.LogInformation($"Users by branchId: {branchId} removed from cache");
+                logger.LogInformation("Users by branchId: {BranchId} removed from cache", branchId);
             }
             catch (Exception ex)
             {
-                logger.LogWarning(ex, $"Failed to remove users by branchId: {branchId} from cache");
+                logger.LogWarning(ex, "Failed to remove users by branchId: {BranchId} from cache", branchId);
             }
         }
 

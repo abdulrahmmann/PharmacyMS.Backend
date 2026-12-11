@@ -22,7 +22,7 @@ namespace PharmacyMS.Application.Features.Authentication.Commands.Register
     {
         public async Task<ServiceOperationResult<int>> Handle(RegisterCommand command, CancellationToken cancellationToken)
         {
-            logger.LogDebug($"Register Command Handler is called with parameter email: {command.RegisterRequest.Email}");
+            logger.LogDebug("Register Command Handler is called with parameter email: {Email}", command.RegisterRequest.Email);
 
             var result = new ServiceOperationResult<int>();
 
@@ -40,7 +40,7 @@ namespace PharmacyMS.Application.Features.Authentication.Commands.Register
 
             if (errors.Count > 0)
             {
-                logger.LogWarning($"Register failed for {request.Email}: {string.Join(", ", errors.Select(e => e.Code))}");
+                logger.LogWarning("Register failed for {Email}: {ErrorCodes}", request.Email, string.Join(", ", errors.Select(e => e.Code)));
                 result.AddErrors(errors);
                 return result;
             }
@@ -49,7 +49,7 @@ namespace PharmacyMS.Application.Features.Authentication.Commands.Register
 
             if (existingUser is not null)
             {
-                logger.LogWarning($"Register failed for {request.Email}: Email already exists");
+                logger.LogWarning("Register failed for {Email}: Email already exists", request.Email);
                 result.AddError(UserErrors.EmailAlreadyExists);
                 return result;
             }
@@ -76,12 +76,12 @@ namespace PharmacyMS.Application.Features.Authentication.Commands.Register
 
             if (!identityResult.Succeeded)
             {
-                logger.LogWarning($"Identity rejected user {request.Email}: {string.Join(", ", identityResult.Errors.Select(e => e.Code))}");
+                logger.LogWarning("Identity rejected user {Email}: {ErrorCodes}", request.Email, string.Join(", ", identityResult.Errors.Select(e => e.Code)));
                 result.AddErrors(identityResult.Errors.Select(e => Error.Validation($"User.{e.Code}", e.Description)));
                 return result;
             }
 
-            logger.LogInformation($"User {user.Id} registered with type {user.UserTypeId}");
+            logger.LogInformation("User {UserId} registered with type {UserTypeId}", user.Id, user.UserTypeId);
 
             result.Result = user.Id;
             return result;
