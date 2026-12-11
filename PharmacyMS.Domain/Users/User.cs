@@ -12,7 +12,7 @@ namespace PharmacyMS.Domain.Users
         public string FullName { get; set; } = null!;
         public GenderEnum Gender { get; set; }
         public DateOnly? DateOfBirth { get; set; }
-        public DateOnly? HireDate { get; set; }
+        public DateOnly HireDate { get; set; }
         public DateOnly? TerminationDate { get; set; }
         public string? ProfileImageUrl { get; set; }
         public string NationalId { get; set; } = null!;
@@ -21,8 +21,8 @@ namespace PharmacyMS.Domain.Users
         public int UserTypeId { get; set; }
         public UserType UserType { get; set; } = null!;
 
-        public int? BranchId { get; set; }
-        public Branch? Branch { get; set; }
+        public int BranchId { get; set; }
+        public Branch Branch { get; set; } = null!;
 
         public DateTimeOffset? CreatedOn { get; set; }
         public string? CreatedBy { get; set; }
