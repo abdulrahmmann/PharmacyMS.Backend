@@ -14,4 +14,17 @@
     {
         public TEntity? Result { get; set; }
     }
+
+    public class BulkServiceOperationResult : ServiceOperationResult
+    {
+        public int Requested { get; set; }
+        public int Succeeded => SucceededIds.Count;
+        public List<int> SucceededIds { get; } = [];
+        public List<BulkOperationFailure> Failed { get; } = [];
+
+        public void AddSucceeded(IEnumerable<int> ids) => SucceededIds.AddRange(ids);
+        public void AddFailure(int id, Error error) => Failed.Add(new BulkOperationFailure(id, error.Code, error.Message));
+    }
+
+    public readonly record struct BulkOperationFailure(int Id, string Code, string Message);
 }

@@ -48,5 +48,11 @@ namespace PharmacyMS.Application.Common.Interfaces
             Expression<Func<TEntity, TResult>> selector,
             QueryOptions<TEntity>? options = null,
             CancellationToken cancellationToken = default);
+
+        Task<int> BulkChangeActivationAsync(
+            IReadOnlyCollection<int> ids,
+            bool activate,
+            string? performedBy,
+            CancellationToken cancellationToken = default);
     }
 }

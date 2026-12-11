@@ -114,6 +114,38 @@ namespace PharmacyMS.Infrastructure.Persistence.Repositories
             };
         }
 
+        public async Task<int> BulkChangeActivationAsync(IReadOnlyCollection<int> ids, bool activate, string? performedBy, CancellationToken cancellationToken = default)
+        {
+            if (!typeof(IActivationEntity).IsAssignableFrom(typeof(TEntity)))
+                throw new InvalidOperationException($"{typeof(TEntity).Name} does not implement {nameof(IActivationEntity)}.");
+
+            if (ids.Count == 0)
+                return 0;
+
+            var now = DateTimeOffset.UtcNow;
+            DateTimeOffset? activationOn = activate ? now : null;
+            string? activationBy = activate ? performedBy : null;
+            var isModificationEntity = typeof(IModificationEntity).IsAssignableFrom(typeof(TEntity));
+
+            var query = _dbSet.Where(e => ids.Contains(e.Id));
+
+            query = activate
+                ? query.Where(e => EF.Property<DateTimeOffset?>(e, nameof(IActivationEntity.ActivationOn)) == null)
+                : query.Where(e => EF.Property<DateTimeOffset?>(e, nameof(IActivationEntity.ActivationOn)) != null);
+
+            return await query.ExecuteUpdateAsync(setters =>
+            {
+                setters.SetProperty(e => EF.Property<DateTimeOffset?>(e, nameof(IActivationEntity.ActivationOn)), activationOn);
+                setters.SetProperty(e => EF.Property<string?>(e, nameof(IActivationEntity.ActivationBy)), activationBy);
+
+                if (isModificationEntity)
+                {
+                    setters.SetProperty(e => EF.Property<DateTimeOffset?>(e, nameof(IModificationEntity.ModifiedOn)), now);
+                    setters.SetProperty(e => EF.Property<string?>(e, nameof(IModificationEntity.ModifiedBy)), performedBy);
+                }
+            }, cancellationToken);
+        }
+
         #region Private Methods
         private IQueryable<TEntity> BuildQuery(QueryOptions<TEntity>? options = null)
         {
