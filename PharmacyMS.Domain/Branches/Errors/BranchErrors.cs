@@ -20,6 +20,10 @@ namespace PharmacyMS.Domain.Branches.Errors
             code: "Branch.LicenseNumber.Duplicate",
             message: "A branch with this license number already exists.");
 
+        public static Error ConcurrencyConflict => Error.Conflict(
+            code: "Branch.ConcurrencyConflict",
+            message: "The branch was modified by another user. Reload and try again.");
+
         public static Error MainBranchAlreadyExists => Error.BusinessRule(
             code: "Branch.MainBranch.AlreadyExists",
             message: "Another branch is already the main branch.");
