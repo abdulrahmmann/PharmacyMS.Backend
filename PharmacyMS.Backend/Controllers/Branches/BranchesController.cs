@@ -16,7 +16,7 @@ using PharmacyMS.Application.Features.Branches.Queries.GetDeletedBranches;
 using PharmacyMS.Domain.Common.Extensions;
 using PharmacyMS.Domain.Common.Results;
 
-namespace PharmacyMS.Api.Controllers
+namespace PharmacyMS.Api.Controllers.Branches
 {
     [Route("api/[controller]")]
     [ApiVersion("1.0")]

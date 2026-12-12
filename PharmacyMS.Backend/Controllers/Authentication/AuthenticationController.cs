@@ -9,7 +9,7 @@ using PharmacyMS.Application.Features.Authentication.RateLimitPolicies;
 using PharmacyMS.Domain.Common.Extensions;
 using PharmacyMS.Domain.Common.Results;
 
-namespace PharmacyMS.Api.Controllers
+namespace PharmacyMS.Api.Controllers.Authentication
 {
     [Route("api/[controller]")]
     [ApiVersion("1.0")]

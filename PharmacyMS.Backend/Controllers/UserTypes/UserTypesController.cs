@@ -11,7 +11,7 @@ using PharmacyMS.Application.Features.UserTypes.Queries.GetUserTypes;
 using PharmacyMS.Domain.Common.Extensions;
 using PharmacyMS.Domain.Common.Results;
 
-namespace PharmacyMS.Api.Controllers
+namespace PharmacyMS.Api.Controllers.UserTypes
 {
     [Route("api/[controller]")]
     [ApiVersion("1.0")]
