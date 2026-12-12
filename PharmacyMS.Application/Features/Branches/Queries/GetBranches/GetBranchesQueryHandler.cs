@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using PharmacyMS.Application.Common.Caching;
 using PharmacyMS.Application.Common.Messaging;
 using PharmacyMS.Application.Features.Branches.Common;
+using PharmacyMS.Application.Features.Branches.Queries.Common;
 using PharmacyMS.Domain.Branches.Errors;
 using PharmacyMS.Domain.Common.Results;
 
@@ -49,7 +50,10 @@ namespace PharmacyMS.Application.Features.Branches.Queries.GetBranches
                 branch.Phone,
                 branch.Email,
                 branch.ManagerUserId,
-                branch.ManagerName);
+                branch.ManagerName,
+                branch.WorkingHours
+                    .Select(w => new BranchWorkingHourDto(w.DayOfWeek, w.IsClosed, w.Open24Hours, w.OpeningTime, w.ClosingTime))
+                    .ToList());
         #endregion
     }
 }

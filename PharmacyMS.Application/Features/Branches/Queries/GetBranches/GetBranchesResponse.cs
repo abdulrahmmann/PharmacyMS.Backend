@@ -1,3 +1,4 @@
+using PharmacyMS.Application.Features.Branches.Queries.Common;
 using PharmacyMS.Domain.Branches.Enums;
 
 namespace PharmacyMS.Application.Features.Branches.Queries.GetBranches
@@ -15,6 +16,7 @@ namespace PharmacyMS.Application.Features.Branches.Queries.GetBranches
         string Phone,
         string Email,
         int? ManagerUserId,
-        string? ManagerName
+        string? ManagerName,
+        IReadOnlyList<BranchWorkingHourDto> WorkingHours
     );
 }
