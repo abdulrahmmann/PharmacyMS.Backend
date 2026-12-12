@@ -60,6 +60,10 @@ namespace PharmacyMS.Domain.Branches.Errors
             code: "Branch.Manager.AlreadyHasManager",
             message: "Branch already has a manager. Unassign the current manager first.");
 
+        public static Error NoManager => Error.BusinessRule(
+            code: "Branch.Manager.None",
+            message: "Branch has no manager assigned.");
+
         public static Error ManagerOfAnotherBranch => Error.Conflict(
             code: "Branch.Manager.OfAnotherBranch",
             message: "This user is already the manager of another branch.");

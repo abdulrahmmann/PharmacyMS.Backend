@@ -6,6 +6,7 @@ using PharmacyMS.Application.Features.Branches.Commands.AssignBranchManager;
 using PharmacyMS.Application.Features.Branches.Commands.CreateBranch;
 using PharmacyMS.Application.Features.Branches.Commands.DeleteBranch;
 using PharmacyMS.Application.Features.Branches.Commands.RestoreBranch;
+using PharmacyMS.Application.Features.Branches.Commands.UnassignBranchManager;
 using PharmacyMS.Application.Features.Branches.Commands.UpdateBranch;
 using PharmacyMS.Application.Features.Branches.Queries.GetBranchById;
 using PharmacyMS.Application.Features.Branches.Queries.GetBranches;
@@ -114,6 +115,17 @@ namespace PharmacyMS.Api.Controllers
         public async Task<IActionResult> AssignBranchManager(int branchId, [FromBody] AssignBranchManagerRequest request, CancellationToken cancellationToken)
         {
             var result = await mediator.Send(new AssignBranchManagerCommand(branchId, request), cancellationToken);
+
+            if (!result.IsSuccess)
+                return HandleFailure(result);
+
+            return Ok(result);
+        }
+
+        [HttpPut("UnassignBranchManager/{branchId:int}")]
+        public async Task<IActionResult> UnassignBranchManager(int branchId, [FromBody] UnassignBranchManagerRequest request, CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(new UnassignBranchManagerCommand(branchId, request), cancellationToken);
 
             if (!result.IsSuccess)
                 return HandleFailure(result);
