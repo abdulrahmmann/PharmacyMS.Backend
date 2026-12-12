@@ -1,11 +1,11 @@
 using FluentValidation;
 using PharmacyMS.Domain.Branches.Errors;
 
-namespace PharmacyMS.Application.Features.Branches.Commands.CreateBranch
+namespace PharmacyMS.Application.Features.Branches.Common
 {
-    public sealed class CreateBranchWorkingHourValidator : AbstractValidator<CreateBranchWorkingHourRequest>
+    public sealed class BranchWorkingHourValidator : AbstractValidator<BranchWorkingHourRequest>
     {
-        public CreateBranchWorkingHourValidator()
+        public BranchWorkingHourValidator()
         {
             RuleFor(x => x.DayOfWeek)
                 .IsInEnum();

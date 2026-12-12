@@ -1,4 +1,4 @@
-using PharmacyMS.Application.Features.Branches.Commands.CreateBranch;
+using PharmacyMS.Application.Features.Branches.Common;
 using PharmacyMS.Domain.Common.ValueObjects;
 
 namespace PharmacyMS.Application.Features.Branches.Commands.UpdateBranch
@@ -10,7 +10,7 @@ namespace PharmacyMS.Application.Features.Branches.Commands.UpdateBranch
         string LicenseNumber,
         Address Address,
         ContactInfo ContactInfo,
-        IReadOnlyList<CreateBranchWorkingHourRequest> WorkingHours,
+        IReadOnlyList<BranchWorkingHourRequest> WorkingHours,
         byte[] RowVersion
     );
 }

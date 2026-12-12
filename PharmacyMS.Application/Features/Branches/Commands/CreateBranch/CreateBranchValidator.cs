@@ -1,4 +1,5 @@
 using FluentValidation;
+using PharmacyMS.Application.Features.Branches.Common;
 using PharmacyMS.Domain.Branches.Errors;
 
 namespace PharmacyMS.Application.Features.Branches.Commands.CreateBranch
@@ -75,7 +76,7 @@ namespace PharmacyMS.Application.Features.Branches.Commands.CreateBranch
                 .When(x => x.WorkingHours is not null);
 
             RuleForEach(x => x.WorkingHours)
-                .SetValidator(new CreateBranchWorkingHourValidator());
+                .SetValidator(new BranchWorkingHourValidator());
         }
     }
 }

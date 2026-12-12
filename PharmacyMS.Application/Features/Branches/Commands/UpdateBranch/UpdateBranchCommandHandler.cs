@@ -5,7 +5,7 @@ using PharmacyMS.Application.Common.Caching;
 using PharmacyMS.Application.Common.Interfaces;
 using PharmacyMS.Application.Common.Messaging;
 using PharmacyMS.Application.Common.Models;
-using PharmacyMS.Application.Features.Branches.Commands.CreateBranch;
+using PharmacyMS.Application.Features.Branches.Common;
 using PharmacyMS.Application.Features.Users.Common;
 using PharmacyMS.Domain.Branches;
 using PharmacyMS.Domain.Branches.Entities;
@@ -24,15 +24,15 @@ namespace PharmacyMS.Application.Features.Branches.Commands.UpdateBranch
         IUnitOfWork unitOfWork,
         IValidator<UpdateBranchRequest> validator,
         ILogger<UpdateBranchCommandHandler> logger
-        ) : ICommandHandler<UpdateBranchCommand>
+        ) : ICommandHandler<UpdateBranchCommand, BranchRowVersionResponse>
     {
-        public async Task<ServiceOperationResult> Handle(UpdateBranchCommand command, CancellationToken cancellationToken)
+        public async Task<ServiceOperationResult<BranchRowVersionResponse>> Handle(UpdateBranchCommand command, CancellationToken cancellationToken)
         {
             logger.LogDebug("UpdateBranchCommandHandler is called with params BranchId: {BranchId}, {@Request}", command.BranchId, command.UpdateBranchRequest);
 
             var request = command.UpdateBranchRequest;
 
-            var result = new ServiceOperationResult();
+            var result = new ServiceOperationResult<BranchRowVersionResponse>();
 
             if (command.BranchId <= 0)
             {
@@ -128,6 +128,8 @@ namespace PharmacyMS.Application.Features.Branches.Commands.UpdateBranch
 
             logger.LogInformation("Branch {BranchId} ({Code}) updated", branch.Id, branch.Code);
 
+            result.Result = new BranchRowVersionResponse(branch.Id, branch.RowVersion);
+
             return result;
         }
 
@@ -148,7 +150,7 @@ namespace PharmacyMS.Application.Features.Branches.Commands.UpdateBranch
             return errors;
         }
 
-        private void SyncWorkingHours(Branch branch, IReadOnlyCollection<CreateBranchWorkingHourRequest> requests)
+        private void SyncWorkingHours(Branch branch, IReadOnlyCollection<BranchWorkingHourRequest> requests)
         {
             var requestedDays = requests.ToDictionary(w => w.DayOfWeek);
 

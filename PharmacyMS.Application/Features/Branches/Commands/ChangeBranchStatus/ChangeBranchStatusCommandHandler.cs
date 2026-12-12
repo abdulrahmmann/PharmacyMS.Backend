@@ -5,6 +5,7 @@ using PharmacyMS.Application.Common.Caching;
 using PharmacyMS.Application.Common.Interfaces;
 using PharmacyMS.Application.Common.Messaging;
 using PharmacyMS.Application.Common.Models;
+using PharmacyMS.Application.Features.Branches.Common;
 using PharmacyMS.Domain.Branches;
 using PharmacyMS.Domain.Branches.Errors;
 using PharmacyMS.Domain.Common.Results;
@@ -17,15 +18,15 @@ namespace PharmacyMS.Application.Features.Branches.Commands.ChangeBranchStatus
         IUnitOfWork unitOfWork,
         IValidator<ChangeBranchStatusRequest> validator,
         ILogger<ChangeBranchStatusCommandHandler> logger
-        ) : ICommandHandler<ChangeBranchStatusCommand>
+        ) : ICommandHandler<ChangeBranchStatusCommand, BranchRowVersionResponse>
     {
-        public async Task<ServiceOperationResult> Handle(ChangeBranchStatusCommand command, CancellationToken cancellationToken)
+        public async Task<ServiceOperationResult<BranchRowVersionResponse>> Handle(ChangeBranchStatusCommand command, CancellationToken cancellationToken)
         {
             var request = command.ChangeBranchStatusRequest;
 
             logger.LogDebug("ChangeBranchStatusCommandHandler is called with BranchId: {BranchId}, Status: {Status}", command.BranchId, request.Status);
 
-            var result = new ServiceOperationResult();
+            var result = new ServiceOperationResult<BranchRowVersionResponse>();
 
             if (command.BranchId <= 0)
             {
@@ -87,6 +88,8 @@ namespace PharmacyMS.Application.Features.Branches.Commands.ChangeBranchStatus
             await branchCacheService.RemoveLookupAsync(cancellationToken);
 
             logger.LogInformation("Branch {BranchId} status changed from {PreviousStatus} to {Status}", branch.Id, previousStatus, branch.Status);
+
+            result.Result = new BranchRowVersionResponse(branch.Id, branch.RowVersion);
 
             return result;
         }

@@ -1,3 +1,4 @@
+using PharmacyMS.Application.Features.Branches.Common;
 using PharmacyMS.Domain.Common.ValueObjects;
 
 namespace PharmacyMS.Application.Features.Branches.Commands.CreateBranch
@@ -9,14 +10,6 @@ namespace PharmacyMS.Application.Features.Branches.Commands.CreateBranch
         string LicenseNumber,
         Address Address,
         ContactInfo ContactInfo,
-        IReadOnlyList<CreateBranchWorkingHourRequest> WorkingHours
-    );
-
-    public sealed record CreateBranchWorkingHourRequest(
-        DayOfWeek DayOfWeek,
-        bool IsClosed,
-        bool Open24Hours,
-        TimeOnly? OpeningTime,
-        TimeOnly? ClosingTime
+        IReadOnlyList<BranchWorkingHourRequest> WorkingHours
     );
 }

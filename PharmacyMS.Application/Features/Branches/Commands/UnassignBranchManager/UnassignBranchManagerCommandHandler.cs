@@ -5,6 +5,7 @@ using PharmacyMS.Application.Common.Caching;
 using PharmacyMS.Application.Common.Interfaces;
 using PharmacyMS.Application.Common.Messaging;
 using PharmacyMS.Application.Common.Models;
+using PharmacyMS.Application.Features.Branches.Common;
 using PharmacyMS.Domain.Branches;
 using PharmacyMS.Domain.Branches.Errors;
 using PharmacyMS.Domain.Common.Results;
@@ -17,15 +18,15 @@ namespace PharmacyMS.Application.Features.Branches.Commands.UnassignBranchManage
         IUnitOfWork unitOfWork,
         IValidator<UnassignBranchManagerRequest> validator,
         ILogger<UnassignBranchManagerCommandHandler> logger
-        ) : ICommandHandler<UnassignBranchManagerCommand>
+        ) : ICommandHandler<UnassignBranchManagerCommand, BranchRowVersionResponse>
     {
-        public async Task<ServiceOperationResult> Handle(UnassignBranchManagerCommand command, CancellationToken cancellationToken)
+        public async Task<ServiceOperationResult<BranchRowVersionResponse>> Handle(UnassignBranchManagerCommand command, CancellationToken cancellationToken)
         {
             var request = command.UnassignBranchManagerRequest;
 
             logger.LogDebug("UnassignBranchManagerCommandHandler is called with BranchId: {BranchId}", command.BranchId);
 
-            var result = new ServiceOperationResult();
+            var result = new ServiceOperationResult<BranchRowVersionResponse>();
 
             if (command.BranchId <= 0)
             {
@@ -86,6 +87,8 @@ namespace PharmacyMS.Application.Features.Branches.Commands.UnassignBranchManage
             await branchCacheService.RemoveAsync(branch.Id, cancellationToken);
 
             logger.LogInformation("Manager {ManagerUserId} unassigned from branch {BranchId}", previousManagerUserId, branch.Id);
+
+            result.Result = new BranchRowVersionResponse(branch.Id, branch.RowVersion);
 
             return result;
         }
