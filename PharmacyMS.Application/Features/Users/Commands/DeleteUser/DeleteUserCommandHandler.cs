@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using PharmacyMS.Application.Common.Caching;
 using PharmacyMS.Application.Common.Interfaces;
 using PharmacyMS.Application.Common.Messaging;
+using PharmacyMS.Domain.Branches;
 using PharmacyMS.Domain.Common.Results;
 using PharmacyMS.Domain.Users;
 using PharmacyMS.Domain.Users.Errors;
@@ -11,6 +12,7 @@ namespace PharmacyMS.Application.Features.Users.Commands.DeleteUser
 {
     public sealed class DeleteUserCommandHandler(
         UserManager<User> userManager,
+        ICoreRepository<Branch> branchRepository,
         ICurrentUserService currentUserService,
         IUserCacheService userCacheService,
         ILogger<DeleteUserCommandHandler> logger
@@ -42,6 +44,18 @@ namespace PharmacyMS.Application.Features.Users.Commands.DeleteUser
             {
                 logger.LogWarning("DeleteUser failed: user {UserId} not found", command.UserId);
                 result.AddError(UserErrors.NotFound);
+                return result;
+            }
+
+            var isAssignedToBranch = await branchRepository.AnyAsync(
+                predicate: b => b.ManagerUserId == command.UserId,
+                cancellationToken: cancellationToken
+            );
+
+            if (isAssignedToBranch)
+            {
+                logger.LogWarning("DeleteUser blocked: user {UserId} is a branch manager", command.UserId);
+                result.AddError(UserErrors.IsBranchManager);
                 return result;
             }
 

@@ -25,6 +25,8 @@ namespace PharmacyMS.Domain.Users.Errors
         public static Error Inactive => Error.Forbidden("User.Inactive", "Account is not active.");
         public static Error LockedOut => Error.Forbidden("User.LockedOut", "Account is locked out.");
 
+        public static Error IsBranchManager => Error.BusinessRule("User.IsBranchManager", "User is a branch manager. Unassign them from the branch before deleting.");
+
         public static Error InvalidCurrentPassword => Error.Validation("User.InvalidCurrentPassword", "Current password is incorrect.");
     }
 }
