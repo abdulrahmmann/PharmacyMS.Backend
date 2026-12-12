@@ -199,13 +199,23 @@ namespace PharmacyMS.Infrastructure.Caching.Branch
             {
                 await distributedCache.RemoveAsync(BranchCacheKeys.LookupKey, cancellationToken);
                 logger.LogInformation("Branch lookup removed from cache");
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Failed to remove branch lookup from cache");
+            }
+        }
 
+        public async Task RemoveAllAsync(CancellationToken cancellationToken = default)
+        {
+            try
+            {
                 await distributedCache.RemoveAsync(BranchCacheKeys.AllBranchesKey, cancellationToken);
                 logger.LogInformation("All branches removed from cache");
             }
             catch (Exception ex)
             {
-                logger.LogWarning(ex, "Failed to remove branch lookup and all branches from cache");
+                logger.LogWarning(ex, "Failed to remove all branches from cache");
             }
         }
 

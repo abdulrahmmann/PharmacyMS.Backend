@@ -12,6 +12,10 @@ namespace PharmacyMS.Domain.Branches.Errors
             code: "Branch.Code.Duplicate",
             message: "A branch with this code already exists.");
 
+        public static Error NameDuplicate => Error.Conflict(
+            code: "Branch.Name.Duplicate",
+            message: "A branch with this name already exists.");
+
         public static Error LicenseNumberDuplicate => Error.Conflict(
             code: "Branch.LicenseNumber.Duplicate",
             message: "A branch with this license number already exists.");

@@ -12,6 +12,7 @@ namespace PharmacyMS.Application.Common.Caching
         Task SetAsync(BranchResponse branch, CancellationToken cancellationToken = default);
 
         Task RemoveLookupAsync(CancellationToken cancellationToken = default);
+        Task RemoveAllAsync(CancellationToken cancellationToken = default);
         Task RemoveAsync(int branchId, CancellationToken cancellationToken = default);
     }
 }
