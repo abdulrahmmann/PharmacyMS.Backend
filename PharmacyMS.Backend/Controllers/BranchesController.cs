@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PharmacyMS.Application.Features.Branches.Commands.CreateBranch;
+using PharmacyMS.Application.Features.Branches.Commands.DeleteBranch;
 using PharmacyMS.Application.Features.Branches.Commands.UpdateBranch;
 using PharmacyMS.Domain.Common.Extensions;
 using PharmacyMS.Domain.Common.Results;
@@ -30,6 +31,17 @@ namespace PharmacyMS.Api.Controllers
         public async Task<IActionResult> UpdateBranch(int branchId, [FromBody] UpdateBranchRequest request, CancellationToken cancellationToken)
         {
             var result = await mediator.Send(new UpdateBranchCommand(branchId, request), cancellationToken);
+
+            if (!result.IsSuccess)
+                return HandleFailure(result);
+
+            return Ok(result);
+        }
+
+        [HttpDelete("DeleteBranch/{branchId:int}")]
+        public async Task<IActionResult> DeleteBranch(int branchId, CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(new DeleteBranchCommand(branchId), cancellationToken);
 
             if (!result.IsSuccess)
                 return HandleFailure(result);
