@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PharmacyMS.Application.Features.MedicineTypes.Commands.CreateMedicineType;
+using PharmacyMS.Application.Features.MedicineTypes.Commands.DeleteMedicineType;
 using PharmacyMS.Application.Features.MedicineTypes.Commands.UpdateMedicineType;
 using PharmacyMS.Domain.Common.Extensions;
 using PharmacyMS.Domain.Common.Results;
@@ -30,6 +31,17 @@ namespace PharmacyMS.Api.Controllers
         public async Task<IActionResult> UpdateMedicineType(int medicineTypeId, [FromBody] UpdateMedicineTypeRequest request, CancellationToken cancellationToken)
         {
             var result = await mediator.Send(new UpdateMedicineTypeCommand(medicineTypeId, request), cancellationToken);
+
+            if (!result.IsSuccess)
+                return HandleFailure(result);
+
+            return Ok(result);
+        }
+
+        [HttpDelete("DeleteMedicineType/{medicineTypeId:int}")]
+        public async Task<IActionResult> DeleteMedicineType(int medicineTypeId, CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(new DeleteMedicineTypeCommand(medicineTypeId), cancellationToken);
 
             if (!result.IsSuccess)
                 return HandleFailure(result);
