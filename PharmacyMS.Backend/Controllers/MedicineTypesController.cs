@@ -6,6 +6,7 @@ using PharmacyMS.Application.Features.MedicineTypes.Commands.CreateMedicineType;
 using PharmacyMS.Application.Features.MedicineTypes.Commands.DeleteMedicineType;
 using PharmacyMS.Application.Features.MedicineTypes.Commands.RestoreMedicineType;
 using PharmacyMS.Application.Features.MedicineTypes.Commands.UpdateMedicineType;
+using PharmacyMS.Application.Features.MedicineTypes.Queries.GetMedicineTypes;
 using PharmacyMS.Domain.Common.Extensions;
 using PharmacyMS.Domain.Common.Results;
 
@@ -17,6 +18,17 @@ namespace PharmacyMS.Api.Controllers
     [Authorize]
     public class MedicineTypesController(IMediator mediator) : ControllerBase
     {
+        [HttpGet]
+        public async Task<IActionResult> GetMedicineTypes(CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(new GetMedicineTypesQuery(), cancellationToken);
+
+            if (!result.IsSuccess)
+                return HandleFailure(result);
+
+            return Ok(result);
+        }
+
         [HttpPost("CreateMedicineType")]
         public async Task<IActionResult> CreateMedicineType([FromBody] CreateMedicineTypeRequest request, CancellationToken cancellationToken)
         {
