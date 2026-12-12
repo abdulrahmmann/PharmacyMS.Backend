@@ -6,6 +6,7 @@ using PharmacyMS.Application.Features.Branches.Commands.CreateBranch;
 using PharmacyMS.Application.Features.Branches.Commands.DeleteBranch;
 using PharmacyMS.Application.Features.Branches.Commands.RestoreBranch;
 using PharmacyMS.Application.Features.Branches.Commands.UpdateBranch;
+using PharmacyMS.Application.Features.Branches.Queries.GetBranchById;
 using PharmacyMS.Application.Features.Branches.Queries.GetBranches;
 using PharmacyMS.Domain.Common.Extensions;
 using PharmacyMS.Domain.Common.Results;
@@ -22,6 +23,17 @@ namespace PharmacyMS.Api.Controllers
         public async Task<IActionResult> GetBranches(CancellationToken cancellationToken)
         {
             var result = await mediator.Send(new GetBranchesQuery(), cancellationToken);
+
+            if (!result.IsSuccess)
+                return HandleFailure(result);
+
+            return Ok(result);
+        }
+
+        [HttpGet("GetBranchById/{branchId:int}")]
+        public async Task<IActionResult> GetBranchById(int branchId, CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(new GetBranchByIdQuery(branchId), cancellationToken);
 
             if (!result.IsSuccess)
                 return HandleFailure(result);
