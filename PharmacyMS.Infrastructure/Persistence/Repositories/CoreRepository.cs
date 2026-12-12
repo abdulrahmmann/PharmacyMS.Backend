@@ -147,13 +147,13 @@ namespace PharmacyMS.Infrastructure.Persistence.Repositories
 
         public async Task<int> BulkSoftDeleteAsync(IReadOnlyCollection<int> ids, string? performedBy, CancellationToken cancellationToken = default)
         {
-            if (!typeof(ISoftDeletionEntity).IsAssignableFrom(typeof(IEntity)))
+            if (!typeof(ISoftDeletionEntity).IsAssignableFrom(typeof(TEntity)))
                 throw new InvalidOperationException($"{typeof(TEntity).Name} does not implement {nameof(ISoftDeletionEntity)}.");
 
             if (ids.Count == 0) return 0;
 
             var now = DateTimeOffset.UtcNow;
-            var isActivationEntity = typeof(IActivationEntity).IsAssignableFrom(typeof(IEntity));
+            var isActivationEntity = typeof(IActivationEntity).IsAssignableFrom(typeof(TEntity));
 
             var query = _dbSet
                 .Where(e => ids.Contains(e.Id))
