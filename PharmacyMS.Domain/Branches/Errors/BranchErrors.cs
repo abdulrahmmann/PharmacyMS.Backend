@@ -8,6 +8,10 @@ namespace PharmacyMS.Domain.Branches.Errors
             code: "Branch.NotFound",
             message: "Branch was not found.");
 
+        public static Error NoBranchesFound => Error.NoContent(
+            code: "Branch.NoBranchesFound",
+            message: "No branches found.");
+
         public static Error CodeDuplicate => Error.Conflict(
             code: "Branch.Code.Duplicate",
             message: "A branch with this code already exists.");
