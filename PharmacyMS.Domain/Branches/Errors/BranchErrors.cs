@@ -44,6 +44,26 @@ namespace PharmacyMS.Domain.Branches.Errors
             code: "Branch.ManagerId.NotFound",
             message: "The selected manager was not found.");
 
+        public static Error ManagerNotInBranch => Error.BusinessRule(
+            code: "Branch.Manager.NotInBranch",
+            message: "The selected manager must belong to this branch.");
+
+        public static Error ManagerInactive => Error.BusinessRule(
+            code: "Branch.Manager.Inactive",
+            message: "The selected manager is not active.");
+
+        public static Error ManagerAlreadyAssigned => Error.Conflict(
+            code: "Branch.Manager.AlreadyAssigned",
+            message: "This user is already the manager of this branch.");
+
+        public static Error HasManager => Error.Conflict(
+            code: "Branch.Manager.AlreadyHasManager",
+            message: "Branch already has a manager. Unassign the current manager first.");
+
+        public static Error ManagerOfAnotherBranch => Error.Conflict(
+            code: "Branch.Manager.OfAnotherBranch",
+            message: "This user is already the manager of another branch.");
+
         // Fields
         public static Error NameRequired => Error.Validation(
             code: "Branch.Name.Required",

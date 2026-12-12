@@ -2,6 +2,7 @@ using Asp.Versioning;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PharmacyMS.Application.Features.Branches.Commands.AssignBranchManager;
 using PharmacyMS.Application.Features.Branches.Commands.CreateBranch;
 using PharmacyMS.Application.Features.Branches.Commands.DeleteBranch;
 using PharmacyMS.Application.Features.Branches.Commands.RestoreBranch;
@@ -102,6 +103,17 @@ namespace PharmacyMS.Api.Controllers
         public async Task<IActionResult> RestoreBranch(int branchId, CancellationToken cancellationToken)
         {
             var result = await mediator.Send(new RestoreBranchCommand(branchId), cancellationToken);
+
+            if (!result.IsSuccess)
+                return HandleFailure(result);
+
+            return Ok(result);
+        }
+
+        [HttpPut("AssignBranchManager/{branchId:int}")]
+        public async Task<IActionResult> AssignBranchManager(int branchId, [FromBody] AssignBranchManagerRequest request, CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(new AssignBranchManagerCommand(branchId, request), cancellationToken);
 
             if (!result.IsSuccess)
                 return HandleFailure(result);
