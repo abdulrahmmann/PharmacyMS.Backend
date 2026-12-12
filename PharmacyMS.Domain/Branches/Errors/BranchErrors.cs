@@ -64,6 +64,10 @@ namespace PharmacyMS.Domain.Branches.Errors
             code: "Branch.Manager.None",
             message: "Branch has no manager assigned.");
 
+        public static Error StatusUnchanged => Error.Conflict(
+            code: "Branch.Status.Unchanged",
+            message: "Branch already has this status.");
+
         public static Error ManagerOfAnotherBranch => Error.Conflict(
             code: "Branch.Manager.OfAnotherBranch",
             message: "This user is already the manager of another branch.");
