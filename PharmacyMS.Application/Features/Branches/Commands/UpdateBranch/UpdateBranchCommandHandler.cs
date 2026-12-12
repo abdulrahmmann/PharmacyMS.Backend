@@ -75,7 +75,13 @@ namespace PharmacyMS.Application.Features.Branches.Commands.UpdateBranch
                 return result;
             }
 
-            var validateBusinessRules = await ValidateBusinessRulesAsync(command.BranchId, request, cancellationToken);
+            var code = request.Code.Trim();
+            var name = request.Name.Trim();
+            var licenseNumber = request.LicenseNumber.Trim();
+
+            var nameChanged = !string.Equals(branch.Name, name, StringComparison.Ordinal);
+
+            var validateBusinessRules = await ValidateBusinessRulesAsync(command.BranchId, code, name, licenseNumber, cancellationToken);
 
             if (validateBusinessRules.Count > 0)
             {
@@ -84,12 +90,10 @@ namespace PharmacyMS.Application.Features.Branches.Commands.UpdateBranch
                 return result;
             }
 
-            var branchName = request.Name.Trim();
-
-            branch.Code = request.Code;
-            branch.Name = request.Name;
+            branch.Code = code;
+            branch.Name = name;
             branch.Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim();
-            branch.LicenseNumber = request.LicenseNumber;
+            branch.LicenseNumber = licenseNumber;
 
             branch.Address = new Address(
                 request.Address.Country.Trim(),
@@ -119,8 +123,6 @@ namespace PharmacyMS.Application.Features.Branches.Commands.UpdateBranch
             await branchCacheService.RemoveLookupAsync(cancellationToken);
             await branchCacheService.RemoveAllAsync(cancellationToken);
 
-            var nameChanged = !string.Equals(branch.Name, branchName, StringComparison.Ordinal);
-
             if (nameChanged)
                 await InvalidateUsersOfBranchAsync(branch.Id, cancellationToken);
 
@@ -130,17 +132,17 @@ namespace PharmacyMS.Application.Features.Branches.Commands.UpdateBranch
         }
 
         #region Private Methods
-        private async Task<List<Error>> ValidateBusinessRulesAsync(int branchId, UpdateBranchRequest request, CancellationToken cancellationToken)
+        private async Task<List<Error>> ValidateBusinessRulesAsync(int branchId, string code, string name, string licenseNumber, CancellationToken cancellationToken)
         {
             var errors = new List<Error>();
 
-            if (await branchRepository.AnyAsync(b => b.Code == request.Code && b.Id != branchId, cancellationToken: cancellationToken))
+            if (await branchRepository.AnyAsync(b => b.Code == code && b.Id != branchId, cancellationToken: cancellationToken))
                 errors.Add(BranchErrors.CodeDuplicate);
 
-            if (await branchRepository.AnyAsync(b => b.Name == request.Name && b.Id != branchId, cancellationToken: cancellationToken))
+            if (await branchRepository.AnyAsync(b => b.Name == name && b.Id != branchId, cancellationToken: cancellationToken))
                 errors.Add(BranchErrors.NameDuplicate);
 
-            if (await branchRepository.AnyAsync(b => b.LicenseNumber == request.LicenseNumber && b.Id != branchId, includeSoftDeletion: true, cancellationToken: cancellationToken))
+            if (await branchRepository.AnyAsync(b => b.LicenseNumber == licenseNumber && b.Id != branchId, includeSoftDeletion: true, cancellationToken: cancellationToken))
                 errors.Add(BranchErrors.LicenseNumberDuplicate);
 
             return errors;

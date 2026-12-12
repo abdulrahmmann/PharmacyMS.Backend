@@ -38,7 +38,11 @@ namespace PharmacyMS.Application.Features.Branches.Commands.CreateBranch
                 return result;
             }
 
-            var validationBusinessRules = await ValidateBusinessRulesAsync(request, cancellationToken);
+            var code = request.Code.Trim();
+            var name = request.Name.Trim();
+            var licenseNumber = request.LicenseNumber.Trim();
+
+            var validationBusinessRules = await ValidateBusinessRulesAsync(code, name, licenseNumber, cancellationToken);
 
             if (validationBusinessRules.Count > 0)
             {
@@ -49,10 +53,10 @@ namespace PharmacyMS.Application.Features.Branches.Commands.CreateBranch
 
             var branch = new Branch
             {
-                Code = request.Code,
-                Name = request.Name,
+                Code = code,
+                Name = name,
                 Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim(),
-                LicenseNumber = request.LicenseNumber,
+                LicenseNumber = licenseNumber,
                 Status = BranchStatus.Active,
 
                 Address = new Address(
@@ -91,17 +95,17 @@ namespace PharmacyMS.Application.Features.Branches.Commands.CreateBranch
         }
 
         #region Private Methods
-        private async Task<List<Error>> ValidateBusinessRulesAsync(CreateBranchRequest request, CancellationToken cancellationToken = default)
+        private async Task<List<Error>> ValidateBusinessRulesAsync(string code, string name, string licenseNumber, CancellationToken cancellationToken = default)
         {
             var errors = new List<Error>();
 
-            if (await branchRepository.AnyAsync(b => b.Code == request.Code, cancellationToken: cancellationToken))
+            if (await branchRepository.AnyAsync(b => b.Code == code, cancellationToken: cancellationToken))
                 errors.Add(BranchErrors.CodeDuplicate);
 
-            if (await branchRepository.AnyAsync(b => b.Name == request.Name, cancellationToken: cancellationToken))
+            if (await branchRepository.AnyAsync(b => b.Name == name, cancellationToken: cancellationToken))
                 errors.Add(BranchErrors.NameDuplicate);
 
-            if (await branchRepository.AnyAsync(b => b.LicenseNumber == request.LicenseNumber, includeSoftDeletion: true, cancellationToken: cancellationToken))
+            if (await branchRepository.AnyAsync(b => b.LicenseNumber == licenseNumber, includeSoftDeletion: true, cancellationToken: cancellationToken))
                 errors.Add(BranchErrors.LicenseNumberDuplicate);
 
             return errors;
