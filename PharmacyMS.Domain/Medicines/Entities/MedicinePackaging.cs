@@ -3,7 +3,7 @@ using PharmacyMS.Domain.Sales.Entities;
 
 namespace PharmacyMS.Domain.Medicines.Entities
 {
-    public class MedicinePackaging : BaseEntity, ICreationEntity, IModificationEntity, IActivationEntity
+    public class MedicinePackaging : BaseEntity, ICreationEntity, IModificationEntity
     {
         public int QuantityInBaseUnit { get; set; }
         public decimal SellingPrice { get; set; }
@@ -23,7 +23,5 @@ namespace PharmacyMS.Domain.Medicines.Entities
         public string? CreatedBy { get; set; }
         public DateTimeOffset? ModifiedOn { get; set; }
         public string? ModifiedBy { get; set; }
-        public DateTimeOffset? ActivationOn { get; set; }
-        public string? ActivationBy { get; set; }
     }
 }

@@ -2,7 +2,7 @@
 
 namespace PharmacyMS.Domain.Medicines.Entities
 {
-    public class MedicineCategory : BaseEntity, ICreationEntity, IModificationEntity, ISoftDeletionEntity, IActivationEntity
+    public class MedicineCategory : BaseEntity, ICreationEntity, IModificationEntity, ISoftDeletionEntity
     {
         public string Name { get; set; } = null!;
         public string? Description { get; set; }
@@ -15,7 +15,5 @@ namespace PharmacyMS.Domain.Medicines.Entities
         public string? ModifiedBy { get; set; }
         public DateTimeOffset? SoftDeletedOn { get; set; }
         public string? SoftDeletedBy { get; set; }
-        public DateTimeOffset? ActivationOn { get; set; }
-        public string? ActivationBy { get; set; }
     }
 }

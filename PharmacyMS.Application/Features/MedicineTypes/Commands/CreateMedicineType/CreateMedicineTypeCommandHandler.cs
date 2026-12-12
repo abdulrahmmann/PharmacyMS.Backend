@@ -47,8 +47,7 @@ namespace PharmacyMS.Application.Features.MedicineTypes.Commands.CreateMedicineT
             {
                 Name = name,
                 Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim(),
-                ImageUrl = string.IsNullOrWhiteSpace(request.ImageUrl) ? null : request.ImageUrl.Trim(),
-                ActivationOn = DateTimeOffset.UtcNow
+                ImageUrl = string.IsNullOrWhiteSpace(request.ImageUrl) ? null : request.ImageUrl.Trim()
             };
 
             await medicineTypeRepository.AddAsync(medicineType, cancellationToken);
