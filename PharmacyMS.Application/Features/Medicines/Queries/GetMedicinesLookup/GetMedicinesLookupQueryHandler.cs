@@ -37,6 +37,7 @@ namespace PharmacyMS.Application.Features.Medicines.Queries.GetMedicinesLookup
             var hasSearchKeyword = !string.IsNullOrWhiteSpace(searchKeyword);
 
             var filtered = medicines
+                .Where(m => m.IsActive)
                 .Where(m => !hasSearchKeyword ||
                     m.Name.Contains(searchKeyword!, StringComparison.OrdinalIgnoreCase) ||
                     m.Sku.Contains(searchKeyword!, StringComparison.OrdinalIgnoreCase))
