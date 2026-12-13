@@ -9,7 +9,6 @@ namespace PharmacyMS.Domain.Sales.Errors
         public static Error NotFound => Error.NotFound("Sale.NotFound", "Sale was not found.");
         public static Error AlreadyVoided => Error.BusinessRule("Sale.AlreadyVoided", "This sale is already voided.");
         public static Error VoidReasonRequired => Error.Validation("Sale.VoidReason.Required", "A reason is required to void a sale.");
-        public static Error PackagingInactive => Error.BusinessRule("Sale.Packaging.Inactive", "This packaging is no longer sold.");
         public static Error PrescriptionRequired => Error.BusinessRule("Sale.Prescription.Required", "This medicine requires a prescription.");
     }
 }
