@@ -12,5 +12,9 @@ namespace PharmacyMS.Application.Common.Caching
 
         Task RemoveAsync(int medicineId, CancellationToken cancellationToken = default);
         Task RemoveAllAsync(CancellationToken cancellationToken = default);
+
+        Task<IReadOnlyList<MedicineLookupCacheDto>> GetLookupAsync(CancellationToken cancellationToken = default);
+        Task SetLookupAsync(IReadOnlyList<MedicineLookupCacheDto> medicines, CancellationToken cancellationToken = default);
+        Task RemoveLookupAsync(CancellationToken cancellationToken = default);
     }
 }

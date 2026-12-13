@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using PharmacyMS.Application.Features.Medicines.Queries.GetDeletedMedicines;
 using PharmacyMS.Application.Features.Medicines.Queries.GetMedicineById;
 using PharmacyMS.Application.Features.Medicines.Queries.GetMedicines;
+using PharmacyMS.Application.Features.Medicines.Queries.GetMedicinesLookup;
 using PharmacyMS.Domain.Common.Extensions;
 using PharmacyMS.Domain.Common.Results;
 
@@ -20,6 +21,17 @@ namespace PharmacyMS.Api.Controllers
         public async Task<IActionResult> GetMedicines([FromQuery] GetMedicinesRequest request, CancellationToken cancellationToken)
         {
             var result = await mediator.Send(new GetMedicinesQuery(request), cancellationToken);
+
+            if (!result.IsSuccess)
+                return HandleFailure(result);
+
+            return Ok(result);
+        }
+
+        [HttpGet("GetMedicinesLookup")]
+        public async Task<IActionResult> GetMedicinesLookup([FromQuery] GetMedicinesLookupRequest request, CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(new GetMedicinesLookupQuery(request), cancellationToken);
 
             if (!result.IsSuccess)
                 return HandleFailure(result);

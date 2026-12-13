@@ -213,7 +213,93 @@ namespace PharmacyMS.Infrastructure.Caching.Medicines
             }
         }
 
+        public async Task<IReadOnlyList<MedicineLookupCacheDto>> GetLookupAsync(CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                logger.LogInformation("Start loading medicine lookup from cache");
+
+                var cacheData = await distributedCache.GetAsync(MedicineCacheKeys.LookupKey, cancellationToken);
+
+                if (cacheData is not null)
+                {
+                    logger.LogInformation("Medicine lookup loaded successfully from cache");
+                    return MessagePackSerializer.Deserialize<List<MedicineLookupCacheDto>>(cacheData);
+                }
+
+                logger.LogInformation("Medicine lookup not found in cache");
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Failed to read medicine lookup from cache");
+            }
+
+            var medicines = await medicineRepository.GetListAsync(
+                selector: LookupSelector,
+                options: new QueryOptions<Medicine>
+                {
+                    OrderBy = q => q.OrderBy(m => m.Name)
+                },
+                cancellationToken: cancellationToken);
+
+            logger.LogInformation("Medicine lookup loaded from database: {Count} medicines", medicines.Count);
+
+            if (medicines.Count == 0)
+            {
+                logger.LogInformation("Medicine lookup is empty");
+                return [];
+            }
+
+            await SetLookupAsync(medicines, cancellationToken);
+
+            return medicines;
+        }
+
+        public async Task SetLookupAsync(IReadOnlyList<MedicineLookupCacheDto> medicines, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                if (medicines.Count == 0)
+                {
+                    logger.LogWarning("Medicine lookup is empty, nothing to cache");
+                    return;
+                }
+
+                await distributedCache.SetAsync(
+                    key: MedicineCacheKeys.LookupKey,
+                    value: MessagePackSerializer.Serialize(medicines),
+                    options: CacheOptions,
+                    token: cancellationToken);
+
+                logger.LogInformation("Medicine lookup saved to cache");
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Failed to save medicine lookup to cache");
+            }
+        }
+
+        public async Task RemoveLookupAsync(CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                await distributedCache.RemoveAsync(MedicineCacheKeys.LookupKey, cancellationToken);
+                logger.LogInformation("Medicine lookup removed from cache");
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Failed to remove medicine lookup from cache");
+            }
+        }
+
         #region Private Methods
+        private static readonly Expression<Func<Medicine, MedicineLookupCacheDto>> LookupSelector =
+            medicine => new MedicineLookupCacheDto(
+                medicine.Id,
+                medicine.Name,
+                medicine.Sku,
+                medicine.ActivationOn != null);
+
         private static readonly Expression<Func<Medicine, MedicineResponse>> MedicineSelector =
             medicine => new MedicineResponse(
                 medicine.Id,
