@@ -2,6 +2,7 @@ using Asp.Versioning;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PharmacyMS.Application.Features.Medicines.Queries.GetMedicineById;
 using PharmacyMS.Application.Features.Medicines.Queries.GetMedicines;
 using PharmacyMS.Domain.Common.Extensions;
 using PharmacyMS.Domain.Common.Results;
@@ -18,6 +19,17 @@ namespace PharmacyMS.Api.Controllers
         public async Task<IActionResult> GetMedicines([FromQuery] GetMedicinesRequest request, CancellationToken cancellationToken)
         {
             var result = await mediator.Send(new GetMedicinesQuery(request), cancellationToken);
+
+            if (!result.IsSuccess)
+                return HandleFailure(result);
+
+            return Ok(result);
+        }
+
+        [HttpGet("GetMedicineById/{medicineId:int}")]
+        public async Task<IActionResult> GetMedicineById(int medicineId, CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(new GetMedicineByIdQuery(medicineId), cancellationToken);
 
             if (!result.IsSuccess)
                 return HandleFailure(result);
