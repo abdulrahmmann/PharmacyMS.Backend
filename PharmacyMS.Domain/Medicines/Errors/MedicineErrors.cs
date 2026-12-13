@@ -15,6 +15,7 @@ namespace PharmacyMS.Domain.Medicines.Errors
         public static Error PackagingRequired => Error.BusinessRule("Medicine.Packaging.Required", "A medicine must have at least one packaging.");
 
         public static Error LookupNotFound(string lookup) => Error.NotFound($"Medicine.{lookup} NotFound", $"{lookup} was not found.");
+        public static Error NoMedicinesFound => Error.NoContent("Medicine.NoMedicinesFound", "No medicines found.");
         public static Error NotFound => Error.NotFound("Medicine.NotFound", "Medicine was not found.");
         public static Error SkuDuplicate => Error.Conflict("Medicine.Sku.Duplicate", "A medicine with this SKU already exists.");
         public static Error HasBatches => Error.Conflict("Medicine.HasBatches", "Cannot delete a medicine that has batches.");
