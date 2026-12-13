@@ -17,13 +17,13 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205140212_SoftDeleteFilteredUniqueIndexes";
+    public override string LastMigrationId => "20261213183832_dbCleanupChanges";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -424,12 +424,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<string>("ActivationBy")
-                    .HasColumnType("nvarchar(max)");
-
-                b.Property<DateTimeOffset?>("ActivationOn")
-                    .HasColumnType("datetimeoffset");
-
                 b.Property<string>("CreatedBy")
                     .HasColumnType("nvarchar(max)");
 
@@ -517,12 +511,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("int");
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
-
-                b.Property<string>("ActivationBy")
-                    .HasColumnType("nvarchar(max)");
-
-                b.Property<DateTimeOffset?>("ActivationOn")
-                    .HasColumnType("datetimeoffset");
 
                 b.Property<string>("CreatedBy")
                     .HasColumnType("nvarchar(max)");
@@ -694,12 +682,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<string>("ActivationBy")
-                    .HasColumnType("nvarchar(max)");
-
-                b.Property<DateTimeOffset?>("ActivationOn")
-                    .HasColumnType("datetimeoffset");
-
                 b.Property<string>("CreatedBy")
                     .HasColumnType("nvarchar(max)");
 
@@ -747,12 +729,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("int");
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
-
-                b.Property<string>("ActivationBy")
-                    .HasColumnType("nvarchar(max)");
-
-                b.Property<DateTimeOffset?>("ActivationOn")
-                    .HasColumnType("datetimeoffset");
 
                 b.Property<string>("CreatedBy")
                     .HasColumnType("nvarchar(max)");
@@ -847,12 +823,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<string>("ActivationBy")
-                    .HasColumnType("nvarchar(max)");
-
-                b.Property<DateTimeOffset?>("ActivationOn")
-                    .HasColumnType("datetimeoffset");
-
                 b.Property<string>("CreatedBy")
                     .HasColumnType("nvarchar(max)");
 
@@ -902,12 +872,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
 
-                b.Property<string>("ActivationBy")
-                    .HasColumnType("nvarchar(max)");
-
-                b.Property<DateTimeOffset?>("ActivationOn")
-                    .HasColumnType("datetimeoffset");
-
                 b.Property<string>("CreatedBy")
                     .HasColumnType("nvarchar(max)");
 
@@ -955,12 +919,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("int");
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
-
-                b.Property<string>("ActivationBy")
-                    .HasColumnType("nvarchar(max)");
-
-                b.Property<DateTimeOffset?>("ActivationOn")
-                    .HasColumnType("datetimeoffset");
 
                 b.Property<string>("CreatedBy")
                     .HasColumnType("nvarchar(max)");
@@ -1035,7 +993,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("ManufacturerId")
                     .HasColumnType("int");
 
-                b.Property<int?>("MedicineBrandId")
+                b.Property<int>("MedicineBrandId")
                     .HasColumnType("int");
 
                 b.Property<int>("MedicineCategoryId")
@@ -1384,7 +1342,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTimeOffset?>("ActivationOn")
                     .HasColumnType("datetimeoffset");
 
-                b.Property<int?>("BranchId")
+                b.Property<int>("BranchId")
                     .HasColumnType("int");
 
                 b.Property<string>("ConcurrencyStamp")
@@ -1415,7 +1373,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Gender")
                     .HasColumnType("int");
 
-                b.Property<DateOnly?>("HireDate")
+                b.Property<DateOnly>("HireDate")
                     .HasColumnType("date");
 
                 b.Property<bool>("LockoutEnabled")
@@ -1511,7 +1469,8 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("BranchId");
 
                 b.HasIndex("NationalId")
-                    .IsUnique();
+                    .IsUnique()
+                    .HasFilter("[SoftDeletedOn] IS NULL");
 
                 b.HasIndex("NormalizedEmail")
                     .HasDatabaseName("EmailIndex");
@@ -1751,6 +1710,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .WithMany("Medicines")
                     .HasForeignKey("MedicineBrandId")
                     .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
                     .HasConstraintName("FK_Medicines_MedicineBrands_MedicineBrandId");
 
                 b.HasOne("PharmacyMS.Domain.Medicines.Entities.MedicineCategory", "MedicineCategory")
@@ -1845,6 +1805,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .WithMany("Users")
                     .HasForeignKey("BranchId")
                     .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
                     .HasConstraintName("FK_AspNetUsers_Branches_BranchId");
 
                 b.HasOne("PharmacyMS.Domain.Users.Entities.UserType", "UserType")
