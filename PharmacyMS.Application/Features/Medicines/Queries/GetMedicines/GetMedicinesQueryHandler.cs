@@ -63,29 +63,38 @@ namespace PharmacyMS.Application.Features.Medicines.Queries.GetMedicines
 
         #region Private Methods
         private static readonly Expression<Func<Medicine, GetMedicinesResponse>> BuildSelector =
-            medicine => new GetMedicinesResponse(
-                medicine.Id,
-                medicine.Name,
-                medicine.Description,
-                medicine.ScientificName,
-                medicine.Sku,
-                medicine.ImageUrl,
-                medicine.RequiresPrescription,
-                medicine.ActivationOn != null,
-                medicine.MedicineCategoryId,
-                medicine.MedicineCategory.Name,
-                medicine.MedicineTypeId,
-                medicine.MedicineType.Name,
-                medicine.MedicineBrandId,
-                medicine.MedicineBrand.Name,
-                medicine.DosageFormId,
-                medicine.DosageForm.Name,
-                medicine.ManufacturerId,
-                medicine.Manufacturer.Name,
-                medicine.BaseUnit.Name,
-                medicine.MedicinePackagings.Where(p => p.IsDefaultSaleUnit).Select(p => p.SellingPrice).FirstOrDefault(),
-                medicine.MedicinePackagings.Where(p => p.IsDefaultSaleUnit).Select(p => p.MedicineUnit.Name).FirstOrDefault()
-            );
+            medicine => new GetMedicinesResponse
+            {
+                Id = medicine.Id,
+                Name = medicine.Name,
+                Description = medicine.Description,
+                ScientificName = medicine.ScientificName,
+                Sku = medicine.Sku,
+                ImageUrl = medicine.ImageUrl,
+                RequiresPrescription = medicine.RequiresPrescription,
+                IsActive = medicine.ActivationOn != null,
+
+                MedicineCategoryId = medicine.MedicineCategoryId,
+                MedicineCategoryName = medicine.MedicineCategory.Name,
+                MedicineTypeId = medicine.MedicineTypeId,
+                MedicineTypeName = medicine.MedicineType.Name,
+                MedicineBrandId = medicine.MedicineBrandId,
+                MedicineBrandName = medicine.MedicineBrand.Name,
+                DosageFormId = medicine.DosageFormId,
+                DosageFormName = medicine.DosageForm.Name,
+                ManufacturerId = medicine.ManufacturerId,
+                ManufacturerName = medicine.Manufacturer.Name,
+                BaseUnitName = medicine.BaseUnit.Name,
+
+                DefaultSellingPrice = medicine.MedicinePackagings
+                    .Where(p => p.IsDefaultSaleUnit)
+                    .Select(p => (decimal?)p.SellingPrice)
+                    .FirstOrDefault(),
+                DefaultSaleUnitName = medicine.MedicinePackagings
+                    .Where(p => p.IsDefaultSaleUnit)
+                    .Select(p => p.MedicineUnit.Name)
+                    .FirstOrDefault()
+            };
 
         private static Expression<Func<Medicine, bool>> BuildPredicate(GetMedicinesRequest request)
         {
