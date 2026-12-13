@@ -4,10 +4,10 @@
     {
         public int Id { get; init; }
         public string Name { get; init; } = null!;
-        public string Description { get; init; } = null!;
+        public string? Description { get; init; }
         public string ScientificName { get; init; } = null!;
         public string Sku { get; init; } = null!;
-        public string ImageUrl { get; init; } = null!;
+        public string? ImageUrl { get; init; }
         public bool RequiresPrescription { get; init; }
         public bool IsActive { get; init; }
 

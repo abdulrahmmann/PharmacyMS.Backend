@@ -8,9 +8,9 @@ namespace PharmacyMS.Application.Features.Medicines.Queries.GetMedicineById
         public int Id { get; init; }
         public string Name { get; init; } = null!;
         public string ScientificName { get; init; } = null!;
-        public string Description { get; init; } = null!;
+        public string? Description { get; init; }
         public string Sku { get; init; } = null!;
-        public string ImageUrl { get; init; } = null!;
+        public string? ImageUrl { get; init; }
         public bool RequiresPrescription { get; init; }
 
         public int MedicineCategoryId { get; init; }
