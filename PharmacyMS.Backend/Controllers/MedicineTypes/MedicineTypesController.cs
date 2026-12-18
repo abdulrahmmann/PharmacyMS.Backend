@@ -11,7 +11,7 @@ using PharmacyMS.Application.Features.MedicineTypes.Queries.GetMedicineTypes;
 using PharmacyMS.Domain.Common.Extensions;
 using PharmacyMS.Domain.Common.Results;
 
-namespace PharmacyMS.Api.Controllers
+namespace PharmacyMS.Api.Controllers.MedicineTypes
 {
     [Route("api/[controller]")]
     [ApiVersion("1.0")]

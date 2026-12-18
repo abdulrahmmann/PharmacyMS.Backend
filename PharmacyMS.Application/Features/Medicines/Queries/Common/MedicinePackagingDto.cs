@@ -9,6 +9,7 @@ namespace PharmacyMS.Application.Features.Medicines.Queries.Common
         public decimal SellingPrice { get; init; }
         public bool IsDefaultSaleUnit { get; init; }
         public bool IsDefaultPurchaseUnit { get; init; }
+        public bool IsUsedInSales { get; init; }
         public IReadOnlyList<MedicineBarcodeDto> Barcodes { get; init; } = [];
     }
 }

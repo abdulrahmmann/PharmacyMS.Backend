@@ -16,7 +16,7 @@ namespace PharmacyMS.Application.Features.MedicineCategories.Commands.RestoreMed
     {
         public async Task<ServiceOperationResult> Handle(RestoreMedicineCategoryCommand command, CancellationToken cancellationToken)
         {
-            logger.LogDebug("RestoreMedicineCategoryCommandHandler is called with MedicineCategoryId: {MedicineCategoryId}", command.MedicineCategoryId);
+            logger.LogDebug("RestoreMedicineCategoryCommandHandler is called with param MedicineCategoryId: {MedicineCategoryId}", command.MedicineCategoryId);
 
             var result = new ServiceOperationResult();
 

@@ -11,7 +11,7 @@ using PharmacyMS.Application.Features.MedicineUnits.Queries.GetMedicineUnits;
 using PharmacyMS.Domain.Common.Extensions;
 using PharmacyMS.Domain.Common.Results;
 
-namespace PharmacyMS.Api.Controllers
+namespace PharmacyMS.Api.Controllers.MedicineUnits
 {
     [Route("api/[controller]")]
     [ApiVersion("1.0")]

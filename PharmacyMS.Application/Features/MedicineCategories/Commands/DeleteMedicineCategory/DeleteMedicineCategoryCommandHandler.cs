@@ -18,7 +18,7 @@ namespace PharmacyMS.Application.Features.MedicineCategories.Commands.DeleteMedi
     {
         public async Task<ServiceOperationResult> Handle(DeleteMedicineCategoryCommand command, CancellationToken cancellationToken)
         {
-            logger.LogDebug("DeleteMedicineCategoryCommandHandler is called with MedicineCategoryId: {MedicineCategoryId}", command.MedicineCategoryId);
+            logger.LogDebug("DeleteMedicineCategoryCommandHandler is called with param: MedicineCategoryId: {MedicineCategoryId}", command.MedicineCategoryId);
 
             var result = new ServiceOperationResult();
 

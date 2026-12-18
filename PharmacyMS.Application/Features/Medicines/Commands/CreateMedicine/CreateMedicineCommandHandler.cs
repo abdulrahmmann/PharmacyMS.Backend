@@ -108,7 +108,7 @@ namespace PharmacyMS.Application.Features.Medicines.Commands.CreateMedicine
             var errors = new List<Error>();
 
             var nameExists = await medicineRepository.AnyAsync(
-               predicate: m => m.Sku == request.Name.Trim(), cancellationToken: cancellationToken);
+               predicate: m => m.Name == request.Name.Trim(), cancellationToken: cancellationToken);
 
             if (nameExists)
                 errors.Add(MedicineErrors.NameDuplicate);

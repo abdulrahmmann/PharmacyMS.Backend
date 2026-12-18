@@ -17,5 +17,5 @@ namespace PharmacyMS.Application.Features.Medicines.Commands.CreateMedicine
         int ManufacturerId,
         IReadOnlyCollection<MedicineIngredientRequest> MedicineIngredients,
         IReadOnlyCollection<MedicinePackagingRequest> MedicinePackagings
-    );
+    ) : IMedicineRequest;
 }

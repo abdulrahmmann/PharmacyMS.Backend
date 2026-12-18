@@ -20,5 +20,7 @@ namespace PharmacyMS.Domain.Medicines.Errors
         public static Error NameDuplicate => Error.Conflict("Medicine.Name.Duplicate", "A medicine with this Name already exists.");
         public static Error SkuDuplicate => Error.Conflict("Medicine.Sku.Duplicate", "A medicine with this SKU already exists.");
         public static Error HasBatches => Error.Conflict("Medicine.HasBatches", "Cannot delete a medicine that has batches.");
+        public static Error BaseUnitChangeNotAllowed => Error.Conflict("Medicine.BaseUnit.ChangeNotAllowed", "Cannot change the base unit of a medicine that has batches.");
+        public static Error PackagingIdNotAllowed => Error.Validation("Medicine.Packaging.IdNotAllowed", "Packaging id must be empty when creating a medicine.");
     }
 }

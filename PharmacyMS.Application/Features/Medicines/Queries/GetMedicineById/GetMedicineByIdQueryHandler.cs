@@ -101,6 +101,7 @@ namespace PharmacyMS.Application.Features.Medicines.Queries.GetMedicineById
                         SellingPrice = p.SellingPrice,
                         IsDefaultSaleUnit = p.IsDefaultSaleUnit,
                         IsDefaultPurchaseUnit = p.IsDefaultPurchaseUnit,
+                        IsUsedInSales = p.SaleItems.Any(),
                         Barcodes = p.MedicineBarcodes
                         .OrderBy(b => b.Barcode)
                         .Select(b => new MedicineBarcodeDto
