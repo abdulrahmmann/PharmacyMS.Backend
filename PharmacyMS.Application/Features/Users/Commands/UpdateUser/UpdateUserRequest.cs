@@ -13,6 +13,7 @@ namespace PharmacyMS.Application.Features.Users.Commands.UpdateUser
         string? ProfileImageUrl,
         string NationalId,
         Address Address,
-        int UserTypeId
+        int UserTypeId,
+        int RoleId
     );
 }

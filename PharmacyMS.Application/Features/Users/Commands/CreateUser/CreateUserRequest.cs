@@ -13,6 +13,7 @@ namespace PharmacyMS.Application.Features.Users.Commands.CreateUser
         DateOnly? HireDate,
         string NationalId,
         Address Address,
-        int UserTypeId
+        int UserTypeId,
+        int RoleId
     );
 }

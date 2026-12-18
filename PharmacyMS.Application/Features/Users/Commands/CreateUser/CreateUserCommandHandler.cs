@@ -15,9 +15,11 @@ namespace PharmacyMS.Application.Features.Users.Commands.CreateUser
 {
     public sealed class CreateUserCommandHandler(
         UserManager<User> userManager,
+        RoleManager<IdentityRole<int>> roleManager,
         ICoreRepository<UserType> userTypeRepository,
         ICoreRepository<Branch> branchRepository,
         IUserCacheService userCacheService,
+        IUnitOfWork unitOfWork,
         IValidator<CreateUserRequest> validator,
         ILogger<CreateUserCommandHandler> logger
         ) : ICommandHandler<CreateUserCommand, int>
@@ -40,6 +42,11 @@ namespace PharmacyMS.Application.Features.Users.Commands.CreateUser
             }
 
             var errors = await ValidateBusinessRulesAsync(command.BranchId, request, cancellationToken);
+
+            var role = await roleManager.FindByIdAsync(request.RoleId.ToString());
+
+            if (role is null)
+                errors.Add(RoleErrors.NotFound);
 
             if (errors.Count > 0)
             {
@@ -66,19 +73,34 @@ namespace PharmacyMS.Application.Features.Users.Commands.CreateUser
                 ActivationOn = now
             };
 
+            await unitOfWork.BeginTransactionAsync(cancellationToken);
+
             var identityResult = await userManager.CreateAsync(user, request.Password);
 
             if (!identityResult.Succeeded)
             {
+                await unitOfWork.RollbackAsync(cancellationToken);
                 logger.LogWarning("Identity rejected user {Email}: {ErrorCodes}", request.Email, string.Join(", ", identityResult.Errors.Select(e => e.Code)));
                 result.AddErrors(identityResult.Errors.Select(e => Error.Validation($"User.{e.Code}", e.Description)));
                 return result;
             }
 
+            var addRoleResult = await userManager.AddToRoleAsync(user, role!.Name!);
+
+            if (!addRoleResult.Succeeded)
+            {
+                await unitOfWork.RollbackAsync(cancellationToken);
+                logger.LogWarning("CreateUser failed: could not assign role {RoleId} to {Email}: {ErrorCodes}", request.RoleId, request.Email, string.Join(", ", addRoleResult.Errors.Select(e => e.Code)));
+                result.AddErrors(addRoleResult.Errors.Select(e => Error.Validation($"User.{e.Code}", e.Description)));
+                return result;
+            }
+
+            await unitOfWork.CommitAsync(cancellationToken);
+
             await userCacheService.RemoveByBranchAsync(user.BranchId, cancellationToken);
             await userCacheService.RemoveAllAsync(cancellationToken);
 
-            logger.LogInformation("User {UserId} created in branch {BranchId} with type {UserTypeId}", user.Id, user.BranchId, user.UserTypeId);
+            logger.LogInformation("User {UserId} created in branch {BranchId} with type {UserTypeId} and role {RoleId}", user.Id, user.BranchId, user.UserTypeId, request.RoleId);
 
             result.Result = user.Id;
             return result;

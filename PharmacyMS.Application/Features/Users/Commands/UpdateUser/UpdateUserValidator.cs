@@ -52,6 +52,9 @@ namespace PharmacyMS.Application.Features.Users.Commands.UpdateUser
 
             RuleFor(x => x.UserTypeId)
                 .GreaterThan(0);
+
+            RuleFor(x => x.RoleId)
+                .GreaterThan(0);
         }
     }
 }

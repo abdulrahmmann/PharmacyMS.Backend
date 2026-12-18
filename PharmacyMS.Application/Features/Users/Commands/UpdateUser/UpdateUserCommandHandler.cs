@@ -14,8 +14,10 @@ namespace PharmacyMS.Application.Features.Users.Commands.UpdateUser
 {
     public sealed class UpdateUserCommandHandler(
         UserManager<User> userManager,
+        RoleManager<IdentityRole<int>> roleManager,
         ICoreRepository<UserType> userTypeRepository,
         IUserCacheService userCacheService,
+        IUnitOfWork unitOfWork,
         IValidator<UpdateUserRequest> validator,
         ILogger<UpdateUserCommandHandler> logger
         ) : ICommandHandler<UpdateUserCommand>
@@ -48,6 +50,11 @@ namespace PharmacyMS.Application.Features.Users.Commands.UpdateUser
 
             var errors = await ValidateBusinessRulesAsync(command.UserId, request, cancellationToken);
 
+            var role = await roleManager.FindByIdAsync(request.RoleId.ToString());
+
+            if (role is null)
+                errors.Add(RoleErrors.NotFound);
+
             if (errors.Count > 0)
             {
                 logger.LogWarning("UpdateUser failed for UserId {UserId}: {ErrorCodes}", command.UserId, string.Join(", ", errors.Select(e => e.Code)));
@@ -66,14 +73,29 @@ namespace PharmacyMS.Application.Features.Users.Commands.UpdateUser
             user.Address = request.Address;
             user.UserTypeId = request.UserTypeId;
 
+            await unitOfWork.BeginTransactionAsync(cancellationToken);
+
             var identityResult = await userManager.UpdateAsync(user);
 
             if (!identityResult.Succeeded)
             {
+                await unitOfWork.RollbackAsync(cancellationToken);
                 logger.LogWarning("Identity rejected update for user {UserId}: {ErrorCodes}", command.UserId, string.Join(", ", identityResult.Errors.Select(e => e.Code)));
                 result.AddErrors(identityResult.Errors.Select(e => Error.Validation($"User.{e.Code}", e.Description)));
                 return result;
             }
+
+            var roleErrors = await ReplaceRoleAsync(user, role!.Name!);
+
+            if (roleErrors.Count > 0)
+            {
+                await unitOfWork.RollbackAsync(cancellationToken);
+                logger.LogWarning("UpdateUser failed: could not assign role {RoleId} to user {UserId}: {ErrorCodes}", request.RoleId, command.UserId, string.Join(", ", roleErrors.Select(e => e.Code)));
+                result.AddErrors(roleErrors);
+                return result;
+            }
+
+            await unitOfWork.CommitAsync(cancellationToken);
 
             await userCacheService.RemoveAsync(user.Id, cancellationToken);
             await userCacheService.RemoveByBranchAsync(user.BranchId, cancellationToken);
@@ -95,6 +117,31 @@ namespace PharmacyMS.Application.Features.Users.Commands.UpdateUser
                 errors.Add(UserErrors.UserTypeNotFound);
 
             return errors;
+        }
+
+        private async Task<List<Error>> ReplaceRoleAsync(User user, string roleName)
+        {
+            var currentRoles = await userManager.GetRolesAsync(user);
+
+            var roleUnchanged = currentRoles.Count == 1 && string.Equals(currentRoles[0], roleName, StringComparison.Ordinal);
+
+            if (roleUnchanged)
+                return [];
+
+            if (currentRoles.Count > 0)
+            {
+                var removeResult = await userManager.RemoveFromRolesAsync(user, currentRoles);
+
+                if (!removeResult.Succeeded)
+                    return removeResult.Errors.Select(e => Error.Validation($"User.{e.Code}", e.Description)).ToList();
+            }
+
+            var addResult = await userManager.AddToRoleAsync(user, roleName);
+
+            if (!addResult.Succeeded)
+                return addResult.Errors.Select(e => Error.Validation($"User.{e.Code}", e.Description)).ToList();
+
+            return [];
         }
         #endregion
     }
