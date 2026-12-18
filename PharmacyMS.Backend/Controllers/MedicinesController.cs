@@ -2,6 +2,7 @@ using Asp.Versioning;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PharmacyMS.Application.Features.Medicines.Commands.CreateMedicine;
 using PharmacyMS.Application.Features.Medicines.Queries.GetDeletedMedicines;
 using PharmacyMS.Application.Features.Medicines.Queries.GetMedicineById;
 using PharmacyMS.Application.Features.Medicines.Queries.GetMedicines;
@@ -54,6 +55,17 @@ namespace PharmacyMS.Api.Controllers
         public async Task<IActionResult> GetDeletedMedicines([FromQuery] GetDeletedMedicinesRequest request, CancellationToken cancellationToken)
         {
             var result = await mediator.Send(new GetDeletedMedicinesQuery(request), cancellationToken);
+
+            if (!result.IsSuccess)
+                return HandleFailure(result);
+
+            return Ok(result);
+        }
+
+        [HttpPost("CreateMedicine")]
+        public async Task<IActionResult> CreateMedicine([FromBody] CreateMedicineRequest request, CancellationToken cancellationToken)
+        {
+            var result = await mediator.Send(new CreateMedicineCommand(request), cancellationToken);
 
             if (!result.IsSuccess)
                 return HandleFailure(result);

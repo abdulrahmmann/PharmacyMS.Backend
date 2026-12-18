@@ -10,6 +10,7 @@ namespace PharmacyMS.Domain.Medicines.Errors
         public static Error NotFound => Error.NotFound("MedicinePackaging.NotFound", "Packaging was not found.");
         public static Error UnitDuplicate => Error.Conflict("MedicinePackaging.Unit.Duplicate", "This medicine already has a packaging with this unit.");
         public static Error DefaultSaleUnitRequired => Error.BusinessRule("MedicinePackaging.DefaultSaleUnit.Required", "A medicine must have exactly one default sale unit.");
+        public static Error DefaultPurchaseUnitRequired => Error.BusinessRule("MedicinePackaging.DefaultPurchaseUnit.Required", "A medicine must have exactly one default purchase unit.");
         public static Error InUse => Error.Conflict("MedicinePackaging.InUse", "Cannot delete a packaging that was used in sales or purchases.");
     }
 }
